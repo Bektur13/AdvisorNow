@@ -7,7 +7,7 @@ import { Logo } from "@/components/logo";
 import { Progress } from "@/components/ui/progress";
 import { gpa } from "@/lib/academics";
 import { graduationSummary } from "@/lib/graduation";
-import type { Student } from "@/lib/use-student";
+import { useStudent } from "@/components/student-context";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -17,14 +17,18 @@ const NAV = [
   { href: "/policies", label: "Policies", icon: BookMarked },
 ] as const;
 
-export function AppSidebar({ student }: { student: Student }) {
+export function AppSidebar() {
   const pathname = usePathname();
-  const grad = graduationSummary(student.semesters, student.degree.totalCredits);
-  const cumulative = gpa(student.semesters);
+  const { college, program, terms } = useStudent();
+  const grad = graduationSummary(terms, program.totalCredits);
+  const cumulative = gpa(terms);
 
   return (
     <aside className="flex h-full flex-col gap-6 border-r bg-sidebar p-4 text-sidebar-foreground">
-      <Logo className="px-2 pt-1" />
+      <div className="space-y-1 px-2 pt-1">
+        <Logo />
+        <p className="pl-10 text-xs text-muted-foreground">{college.name}</p>
+      </div>
 
       <nav className="flex flex-col gap-1" aria-label="Main">
         {NAV.map(({ href, label, icon: Icon }) => {
@@ -53,8 +57,8 @@ export function AppSidebar({ student }: { student: Student }) {
           Degree status
         </p>
         <div>
-          <p className="text-sm font-medium leading-tight">{student.degree.name}</p>
-          <p className="text-xs text-muted-foreground">{student.degree.level}</p>
+          <p className="text-sm font-medium leading-tight">{program.name}</p>
+          <p className="text-xs text-muted-foreground">Catalog {program.catalogYear}</p>
         </div>
         <div className="space-y-1.5">
           <div className="flex justify-between text-xs">

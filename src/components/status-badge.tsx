@@ -1,8 +1,8 @@
 import { CircleAlert, CircleCheck, CircleX } from "lucide-react";
-import type { SemesterStatus } from "@/lib/types";
+import type { TermStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export const STATUS_STYLES: Record<SemesterStatus, { label: string; className: string; dot: string; icon: typeof CircleCheck }> = {
+export const STATUS_STYLES: Record<TermStatus, { label: string; className: string; dot: string; icon: typeof CircleCheck }> = {
   perfect: {
     label: "Perfect",
     className: "bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-400",
@@ -23,7 +23,7 @@ export const STATUS_STYLES: Record<SemesterStatus, { label: string; className: s
   },
 };
 
-export function StatusBadge({ status, className }: { status: SemesterStatus; className?: string }) {
+export function StatusBadge({ status, className }: { status: TermStatus; className?: string }) {
   const { label, className: styles, icon: Icon } = STATUS_STYLES[status];
   return (
     <span

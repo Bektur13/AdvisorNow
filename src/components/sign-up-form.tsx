@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BookOpen, FileUp, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,18 +10,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { DEGREES, START_TERMS } from "@/lib/mock-data";
-import { isCollegeEmail, saveProfile } from "@/lib/profile";
+import { authClient } from "@/lib/auth-client";
 import type { StudentType } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -29,46 +21,66 @@ const STUDENT_TYPES: { value: StudentType; title: string; text: string; icon: ty
   { value: "upcoming", title: "Upcoming student", text: "I'm admitted or about to start", icon: Sparkles },
 ];
 
-const LEVELS = ["Associate", "Bachelor's", "Master's"] as const;
+type Props = {
+  college: { id: string; name: string; emailDomain: string };
+  programs: { id: string; name: string; catalogYear: string }[];
+  startTerms: string[];
+};
 
-export function OnboardingForm() {
+export function SignUpForm({ college, programs, startTerms }: Props) {
   const router = useRouter();
   const [studentType, setStudentType] = useState<StudentType>("current");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [noCollegeEmail, setNoCollegeEmail] = useState(false);
-  const [degreeId, setDegreeId] = useState("");
+  const [password, setPassword] = useState("");
+  const [collegeEmailPending, setCollegeEmailPending] = useState(false);
+  const [programId, setProgramId] = useState(programs.length === 1 ? programs[0].id : "");
   const [startTerm, setStartTerm] = useState("");
   const [international, setInternational] = useState(false);
   const [i20File, setI20File] = useState<File | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
-  const emailError = !email.trim()
-    ? "Enter your email"
-    : !noCollegeEmail && !isCollegeEmail(email)
-      ? "Use your college email (ending in .edu)"
-      : null;
+  const domain = email.trim().toLowerCase().split("@")[1] ?? "";
+  const isCollegeEmail = domain === college.emailDomain || domain.endsWith(`.${college.emailDomain}`);
   const errors = {
     name: name.trim() ? null : "Enter your name",
-    email: emailError,
-    degree: degreeId ? null : "Choose your degree",
+    email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+      ? "Enter a valid email"
+      : !collegeEmailPending && !isCollegeEmail
+        ? `Use your college email (@${college.emailDomain})`
+        : null,
+    password: password.length >= 8 ? null : "At least 8 characters",
+    program: programId ? null : "Choose your program",
     startTerm: startTerm ? null : "Choose your start term",
   };
   const valid = Object.values(errors).every((e) => e === null);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitted(true);
+    setServerError(null);
     if (!valid) return;
-    saveProfile({
+    setPending(true);
+    const { error } = await authClient.signUp.email({
       name: name.trim(),
       email: email.trim(),
+      password,
+      collegeId: college.id,
       studentType,
-      degreeId,
+      programId,
       startTerm,
       international,
+      collegeEmailPending,
     });
+    if (error) {
+      setServerError(error.message ?? "Couldn't create your account. Try again.");
+      setPending(false);
+      return;
+    }
     router.push("/dashboard");
+    router.refresh();
   }
 
   const show = (msg: string | null) =>
@@ -77,11 +89,11 @@ export function OnboardingForm() {
   return (
     <Card className="w-full max-w-lg">
       <CardHeader>
-        <CardTitle className="text-xl">Get started</CardTitle>
-        <CardDescription>Tell us where you are, and we&apos;ll build your plan.</CardDescription>
+        <CardTitle className="text-xl">Create your account</CardTitle>
+        <CardDescription>{college.name} · Tell us where you are, and we&apos;ll build your plan.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
           <RadioGroup
             value={studentType}
             onValueChange={(v) => setStudentType(v as StudentType)}
@@ -114,11 +126,11 @@ export function OnboardingForm() {
               {show(errors.name)}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="email">{noCollegeEmail ? "Personal email" : "College email"}</Label>
+              <Label htmlFor="email">{collegeEmailPending ? "Personal email" : "College email"}</Label>
               <Input
                 id="email"
                 type="email"
-                placeholder={noCollegeEmail ? "you@gmail.com" : "you@college.edu"}
+                placeholder={collegeEmailPending ? "you@gmail.com" : `you@${college.emailDomain}`}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="email"
@@ -127,31 +139,41 @@ export function OnboardingForm() {
             </div>
           </div>
           <Label className="flex items-center gap-2 font-normal text-muted-foreground">
-            <Checkbox checked={noCollegeEmail} onCheckedChange={(v) => setNoCollegeEmail(v === true)} />
+            <Checkbox
+              checked={collegeEmailPending}
+              onCheckedChange={(v) => setCollegeEmailPending(v === true)}
+            />
             I haven&apos;t received my college email yet
           </Label>
 
+          <div className="space-y-2">
+            <Label htmlFor="password">Password</Label>
+            <Input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="new-password"
+            />
+            {show(errors.password)}
+          </div>
+
           <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
             <div className="space-y-2">
-              <Label>Degree</Label>
-              <Select value={degreeId} onValueChange={setDegreeId}>
-                <SelectTrigger className="w-full" aria-label="Degree">
-                  <SelectValue placeholder="Choose your degree" />
+              <Label>Program</Label>
+              <Select value={programId} onValueChange={setProgramId}>
+                <SelectTrigger className="w-full" aria-label="Program">
+                  <SelectValue placeholder="Choose your program" />
                 </SelectTrigger>
                 <SelectContent>
-                  {LEVELS.map((level) => (
-                    <SelectGroup key={level}>
-                      <SelectLabel>{level}</SelectLabel>
-                      {DEGREES.filter((d) => d.level === level).map((d) => (
-                        <SelectItem key={d.id} value={d.id}>
-                          {d.name}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
+                  {programs.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.name} ({p.catalogYear})
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              {show(errors.degree)}
+              {show(errors.program)}
             </div>
             <div className="space-y-2">
               <Label>{studentType === "current" ? "Started in" : "Starting in"}</Label>
@@ -160,7 +182,7 @@ export function OnboardingForm() {
                   <SelectValue placeholder="Term" />
                 </SelectTrigger>
                 <SelectContent>
-                  {START_TERMS.map((t) => (
+                  {startTerms.map((t) => (
                     <SelectItem key={t} value={t}>
                       {t}
                     </SelectItem>
@@ -192,7 +214,7 @@ export function OnboardingForm() {
                     {i20File ? i20File.name : "Upload your I-20 (optional)"}
                   </span>
                   <span className="block text-xs text-muted-foreground">
-                    We read your SEVIS ID, program dates and degree from it. PDF or image.
+                    We&apos;ll read your SEVIS ID and program dates from it. Coming soon.
                   </span>
                 </span>
                 <input
@@ -206,10 +228,21 @@ export function OnboardingForm() {
             )}
           </div>
 
-          <Button type="submit" size="lg" className="w-full">
-            Continue to my dashboard
-            <ArrowRight />
+          {serverError && (
+            <p role="alert" className="text-sm text-destructive">
+              {serverError}
+            </p>
+          )}
+          <Button type="submit" size="lg" className="w-full" disabled={pending}>
+            {pending ? "Creating your account…" : "Create account"}
+            {!pending && <ArrowRight />}
           </Button>
+          <p className="text-center text-sm text-muted-foreground">
+            Already have an account?{" "}
+            <Link href="/sign-in" className="font-medium text-foreground underline-offset-4 hover:underline">
+              Sign in
+            </Link>
+          </p>
         </form>
       </CardContent>
     </Card>

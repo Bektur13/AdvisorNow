@@ -1,6 +1,8 @@
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { CalendarClock, Globe2, MessageSquareText, ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/logo";
-import { OnboardingForm } from "@/components/onboarding-form";
+import { getSession } from "@/lib/auth";
 
 const REASONS = [
   {
@@ -25,7 +27,13 @@ const REASONS = [
   },
 ];
 
-export default function Home() {
+/** Signed-in students skip the landing and sign-in pages. */
+async function RedirectIfSignedIn() {
+  if (await getSession()) redirect("/dashboard");
+  return null;
+}
+
+export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
     <main className="flex flex-1 flex-col lg:flex-row">
       <section className="flex flex-1 flex-col justify-between gap-12 bg-muted/40 p-8 lg:p-14">
@@ -56,9 +64,10 @@ export default function Home() {
         </p>
       </section>
 
-      <section className="flex flex-1 items-center justify-center p-6 lg:p-14">
-        <OnboardingForm />
-      </section>
+      <section className="flex flex-1 items-center justify-center p-6 lg:p-14">{children}</section>
+      <Suspense fallback={null}>
+        <RedirectIfSignedIn />
+      </Suspense>
     </main>
   );
 }

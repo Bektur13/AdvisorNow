@@ -1,13 +1,6 @@
 export type StudentType = "current" | "upcoming";
 
-export type SemesterStatus = "perfect" | "warning" | "bad";
-
-export type Degree = {
-  id: string;
-  name: string;
-  level: "Associate" | "Bachelor's" | "Master's";
-  totalCredits: number;
-};
+export type TermStatus = "perfect" | "warning" | "bad";
 
 export type Course = {
   code: string;
@@ -18,7 +11,8 @@ export type Course = {
   grade?: string;
 };
 
-export type Semester = {
+/** One quarter or semester of a student's record or plan. */
+export type Term = {
   term: string;
   state: "completed" | "current" | "planned";
   courses: Course[];
@@ -31,12 +25,13 @@ export type ImmigrationInfo = {
   passportExpiry: string;
 };
 
-/** What the student fills in on the main page. Saved in the browser for now. */
+/** The signed-in student, as stored on their account. */
 export type StudentProfile = {
   name: string;
   email: string;
+  collegeId: string;
   studentType: StudentType;
-  degreeId: string;
+  programId: string;
   startTerm: string;
   international: boolean;
 };

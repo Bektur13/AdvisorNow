@@ -8,15 +8,15 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { clearProfile } from "@/lib/profile";
-import type { Student } from "@/lib/use-student";
+import { authClient } from "@/lib/auth-client";
+import { useStudent } from "@/components/student-context";
 import { cn } from "@/lib/utils";
 
 type Message = { role: "user" | "assistant"; text: string };
 
 const SUGGESTIONS = [
-  "I failed CS 2420. What changes?",
-  "Can I take 2 online classes this spring?",
+  "I failed CS 212. What changes?",
+  "Can I take 2 online classes this winter?",
   "When can I apply for CPT?",
   "I got dropped for an unpaid balance",
 ];
@@ -30,13 +30,16 @@ function initials(name: string) {
     .join("");
 }
 
-export function RightPanel({ student }: { student: Student }) {
-  const { profile, immigration } = student;
+export function RightPanel() {
+  const { profile, immigration } = useStudent();
   const router = useRouter();
+  const [signingOut, setSigningOut] = useState(false);
 
-  function signOut() {
-    clearProfile();
-    router.push("/");
+  async function signOut() {
+    setSigningOut(true);
+    await authClient.signOut();
+    router.push("/sign-in");
+    router.refresh();
   }
 
   return (
@@ -57,7 +60,7 @@ export function RightPanel({ student }: { student: Student }) {
         </div>
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon" onClick={signOut} aria-label="Sign out">
+            <Button variant="ghost" size="icon" onClick={signOut} disabled={signingOut} aria-label="Sign out">
               <LogOut />
             </Button>
           </TooltipTrigger>

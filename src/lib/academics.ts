@@ -1,11 +1,8 @@
-import type { Alert, ImmigrationInfo, Semester, SemesterStatus } from "./types";
+import type { College } from "./college-types";
+import type { Alert, ImmigrationInfo, Term, TermStatus } from "./types";
 
-// Simplified rules for the demo. Real limits differ by college, and visa
-// rules must always be confirmed with the school's DSO.
-export const FULL_TIME_CREDITS = 12;
-export const MAX_CREDITS = 18;
-/** F-1: at most one online class (3 credits) counts toward full-time. */
-export const F1_ONLINE_CREDIT_CAP = 3;
+// Simplified rules for the demo. Visa rules must always be confirmed with
+// the school's DSO.
 
 const GRADE_POINTS: Record<string, number> = {
   A: 4, "A-": 3.7, "B+": 3.3, B: 3, "B-": 2.7, "C+": 2.3, C: 2,
@@ -16,26 +13,27 @@ export function isPassing(grade?: string) {
   return grade !== undefined && grade !== "F" && grade !== "W";
 }
 
-export function semesterCredits(semester: Semester) {
-  return semester.courses.reduce((sum, c) => sum + c.credits, 0);
+export function termCredits(term: Term) {
+  return term.courses.reduce((sum, c) => sum + c.credits, 0);
 }
 
-export function earnedCredits(semesters: Semester[]) {
-  return semesters
-    .flatMap((s) => s.courses)
+export function earnedCredits(terms: Term[]) {
+  return terms
+    .filter((t) => t.state === "completed")
+    .flatMap((t) => t.courses)
     .filter((c) => isPassing(c.grade))
     .reduce((sum, c) => sum + c.credits, 0);
 }
 
-export function plannedCredits(semesters: Semester[]) {
-  return semesters
-    .filter((s) => s.state !== "completed")
-    .reduce((sum, s) => sum + semesterCredits(s), 0);
+export function plannedCredits(terms: Term[]) {
+  return terms
+    .filter((t) => t.state !== "completed")
+    .reduce((sum, t) => sum + termCredits(t), 0);
 }
 
-export function gpa(semesters: Semester[]): number | null {
-  const graded = semesters
-    .flatMap((s) => s.courses)
+export function gpa(terms: Term[]): number | null {
+  const graded = terms
+    .flatMap((t) => t.courses)
     .filter((c) => c.grade !== undefined && c.grade in GRADE_POINTS);
   const credits = graded.reduce((sum, c) => sum + c.credits, 0);
   if (credits === 0) return null;
@@ -43,62 +41,76 @@ export function gpa(semesters: Semester[]): number | null {
   return points / credits;
 }
 
-function isSummer(term: string) {
-  return term.startsWith("Summer");
+/**
+ * Credits that count toward full-time for an F-1 student: online classes
+ * beyond the allowed number (largest ones counted first) don't count.
+ */
+export function creditsTowardFullTime(term: Term, college: College) {
+  const online = term.courses
+    .filter((c) => c.online)
+    .map((c) => c.credits)
+    .sort((a, b) => b - a);
+  const excluded = online
+    .slice(college.international.maxOnlineCoursesTowardFullTime)
+    .reduce((sum, c) => sum + c, 0);
+  return termCredits(term) - excluded;
 }
 
-export function evaluateSemester(
-  semester: Semester,
+export function evaluateTerm(
+  term: Term,
+  college: College,
   international: boolean,
-): { status: SemesterStatus; reasons: string[] } {
+): { status: TermStatus; reasons: string[] } {
   const bad: string[] = [];
   const warn: string[] = [];
-  const credits = semesterCredits(semester);
+  const credits = termCredits(term);
+  const fullTime = college.fullTimeCredits;
+  const summerOff = term.term.startsWith("Summer") && college.international.summerOptional;
 
-  if (semester.state === "completed") {
-    const failed = semester.courses.filter((c) => c.grade === "F");
-    for (const c of failed) bad.push(`Failed ${c.code}: retake needed`);
-    const termGpa = gpa([semester]);
+  if (term.state === "completed") {
+    for (const c of term.courses.filter((c) => c.grade === "F")) {
+      bad.push(`Failed ${c.code}: retake needed`);
+    }
+    const termGpa = gpa([term]);
     if (termGpa !== null && termGpa < 2) bad.push(`Term GPA ${termGpa.toFixed(2)} is below 2.0`);
     else if (termGpa !== null && termGpa < 2.5) warn.push(`Term GPA ${termGpa.toFixed(2)}`);
-  } else if (!isSummer(semester.term)) {
+  } else if (!summerOff) {
     if (international) {
-      const onlineCredits = semester.courses
-        .filter((c) => c.online)
-        .reduce((sum, c) => sum + c.credits, 0);
-      const countable = credits - Math.max(0, onlineCredits - F1_ONLINE_CREDIT_CAP);
-      if (credits < FULL_TIME_CREDITS) {
-        bad.push(`${credits} credits: F-1 students need at least ${FULL_TIME_CREDITS}`);
-      } else if (countable < FULL_TIME_CREDITS) {
-        bad.push(`Too many online classes: only ${countable} credits count toward full-time`);
+      const counted = creditsTowardFullTime(term, college);
+      const onlineCount = term.courses.filter((c) => c.online).length;
+      const maxOnline = college.international.maxOnlineCoursesTowardFullTime;
+      if (credits < fullTime) {
+        bad.push(`${credits} credits: F-1 students need at least ${fullTime}`);
+      } else if (counted < fullTime) {
+        bad.push(
+          `${onlineCount} online classes: only ${maxOnline} counts toward F-1 full-time, leaving ${counted} credits`,
+        );
       }
-      if (onlineCredits > F1_ONLINE_CREDIT_CAP) {
-        warn.push(`Only one online class (${F1_ONLINE_CREDIT_CAP} cr) counts toward F-1 full-time`);
-      }
-    } else if (credits < FULL_TIME_CREDITS) {
+    } else if (credits < fullTime) {
       warn.push(`${credits} credits is part-time; this may affect financial aid`);
     }
   }
-  if (credits > MAX_CREDITS) warn.push(`${credits} credits is above the ${MAX_CREDITS}-credit limit`);
 
-  const status: SemesterStatus = bad.length ? "bad" : warn.length ? "warning" : "perfect";
+  const status: TermStatus = bad.length ? "bad" : warn.length ? "warning" : "perfect";
   return { status, reasons: [...bad, ...warn] };
 }
 
-function parseDate(iso: string) {
+export function parseDate(iso: string) {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(y, m - 1, d);
 }
 
-function daysUntil(iso: string, today: Date) {
-  return Math.ceil((parseDate(iso).getTime() - today.getTime()) / 86_400_000);
+export function daysUntil(iso: string, today: Date) {
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.round((parseDate(iso).getTime() - start.getTime()) / 86_400_000);
 }
 
-export function formatDate(iso: string) {
+export function formatDate(iso: string, opts: Intl.DateTimeFormatOptions = {}) {
   return parseDate(iso).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
+    ...opts,
   });
 }
 

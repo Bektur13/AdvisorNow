@@ -1,13 +1,33 @@
 "use client";
 
-import { AlertTriangle, BookOpen, GraduationCap, Info, Monitor, OctagonAlert, TrendingUp } from "lucide-react";
+import {
+  AlertTriangle,
+  BookOpen,
+  CheckCircle2,
+  Circle,
+  CircleDashed,
+  ExternalLink,
+  GraduationCap,
+  Info,
+  Monitor,
+  OctagonAlert,
+  TrendingUp,
+} from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { STATUS_STYLES, StatusBadge } from "@/components/status-badge";
-import { evaluateSemester, gpa, immigrationAlerts, semesterCredits } from "@/lib/academics";
+import { useStudent } from "@/components/student-context";
+import {
+  daysUntil,
+  evaluateTerm,
+  formatDate,
+  gpa,
+  immigrationAlerts,
+  termCredits,
+} from "@/lib/academics";
+import { auditDegree, type RequirementResult } from "@/lib/degree-audit";
 import { graduationSummary } from "@/lib/graduation";
-import type { Alert, AlertLevel } from "@/lib/types";
-import { useStudent } from "@/lib/use-student";
+import type { Alert, AlertLevel, TermStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const ALERT_STYLES: Record<AlertLevel, { icon: typeof Info; className: string }> = {
@@ -17,14 +37,18 @@ const ALERT_STYLES: Record<AlertLevel, { icon: typeof Info; className: string }>
 };
 
 export default function DashboardPage() {
-  const { student } = useStudent();
-  if (!student) return null;
-
-  const { profile, degree, semesters, immigration } = student;
-  const evaluated = semesters.map((s) => ({ ...s, ...evaluateSemester(s, profile.international) }));
-  const current = evaluated.find((s) => s.state === "current");
-  const grad = graduationSummary(semesters, degree.totalCredits);
-  const cumulative = gpa(semesters);
+  const { profile, college, program, terms, immigration, calendar } = useStudent();
+  const termWord = college.termSystem === "quarter" ? "quarter" : "semester";
+  const evaluated = terms.map((t) => ({ ...t, ...evaluateTerm(t, college, profile.international) }));
+  const current = evaluated.find((t) => t.state === "current");
+  const grad = graduationSummary(terms, program.totalCredits);
+  const audit = auditDegree(program, terms);
+  const cumulative = gpa(terms);
+  const today = new Date();
+  const currentStart = current
+    ? calendar.find((e) => e.type === "term_start" && e.term === current.term)
+    : undefined;
+  const startsIn = currentStart ? daysUntil(currentStart.date, today) : null;
 
   const alerts: Alert[] = [];
   if (current && current.status === "bad") {
@@ -34,7 +58,7 @@ export default function DashboardPage() {
       detail: current.reasons.join(". ") + ".",
     });
   }
-  if (immigration) alerts.push(...immigrationAlerts(immigration));
+  if (immigration) alerts.push(...immigrationAlerts(immigration, today));
   const order: AlertLevel[] = ["danger", "warning", "info"];
   alerts.sort((a, b) => order.indexOf(a.level) - order.indexOf(b.level));
 
@@ -45,7 +69,7 @@ export default function DashboardPage() {
           Welcome back, {profile.name.split(" ")[0]}
         </h1>
         <p className="text-sm text-muted-foreground">
-          {degree.level} in {degree.name} · Started {profile.startTerm}
+          {program.name} · {college.name} · Started {profile.startTerm}
         </p>
       </header>
 
@@ -70,12 +94,17 @@ export default function DashboardPage() {
         <StatCard icon={GraduationCap} label="Credits earned" value={`${grad.earned} / ${grad.total}`}>
           <Progress value={grad.percent} className="mt-3" aria-label="Credits earned" />
         </StatCard>
-        <StatCard icon={TrendingUp} label="Cumulative GPA" value={cumulative?.toFixed(2) ?? "N/A"} />
+        <StatCard
+          icon={TrendingUp}
+          label="Cumulative GPA"
+          value={cumulative?.toFixed(2) ?? "N/A"}
+          hint={`${program.minGpa.toFixed(1)} required to graduate`}
+        />
         <StatCard
           icon={BookOpen}
-          label={current ? `${current.term} credits` : "This term"}
-          value={current ? String(semesterCredits(current)) : "0"}
-          hint={profile.international ? "F-1 needs 12+" : "Full-time is 12+"}
+          label={current ? `${current.term} credits` : `This ${termWord}`}
+          value={current ? String(termCredits(current)) : "0"}
+          hint={`${profile.international ? "F-1 needs" : "Full-time is"} ${college.fullTimeCredits}+`}
         />
         <StatCard
           icon={GraduationCap}
@@ -86,61 +115,75 @@ export default function DashboardPage() {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        {current && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center justify-between gap-2">
-                Current classes
-                <StatusBadge status={current.status} />
-              </CardTitle>
-              <CardDescription>{current.term}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ul className="divide-y">
-                {current.courses.map((c) => (
-                  <li key={c.code} className="flex items-center justify-between gap-3 py-2.5">
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium">{c.code}</p>
-                      <p className="truncate text-xs text-muted-foreground">{c.title}</p>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-                      {c.online && (
-                        <span className="inline-flex items-center gap-1">
-                          <Monitor className="size-3.5" /> Online
-                        </span>
-                      )}
-                      <span className="tabular-nums">{c.credits} cr</span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
-        )}
+        <div className="space-y-6">
+          {current && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between gap-2">
+                  {startsIn !== null && startsIn > 0 ? `Next ${termWord}'s classes` : "Current classes"}
+                  <StatusBadge status={current.status} />
+                </CardTitle>
+                <CardDescription>
+                  {current.term}
+                  {currentStart &&
+                    (startsIn !== null && startsIn > 0
+                      ? ` · starts ${formatDate(currentStart.date, { year: undefined })} (in ${startsIn} days)`
+                      : ` · started ${formatDate(currentStart.date, { year: undefined })}`)}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="divide-y">
+                  {current.courses.map((c) => (
+                    <li key={c.code} className="flex items-center justify-between gap-3 py-2.5">
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium">{c.code}</p>
+                        <p className="truncate text-xs text-muted-foreground">{c.title}</p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
+                        {c.online && (
+                          <span className="inline-flex items-center gap-1">
+                            <Monitor className="size-3.5" /> Online
+                          </span>
+                        )}
+                        <span className="tabular-nums">{c.credits} cr</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          )}
 
-        <Card>
+          <DegreeRequirements
+            results={audit.requirements}
+            diversity={audit.diversity}
+            source={program.source}
+          />
+        </div>
+
+        <Card className="self-start">
           <CardHeader>
-            <CardTitle>Progress by semester</CardTitle>
+            <CardTitle>Progress by {termWord}</CardTitle>
             <CardDescription>Perfect, Warning or Bad, based on grades, credits and visa rules</CardDescription>
           </CardHeader>
           <CardContent>
             <ul className="space-y-1">
-              {evaluated.map((s) => (
-                <li key={s.term} className="rounded-md px-2 py-2 hover:bg-muted/50">
+              {evaluated.map((t) => (
+                <li key={t.term} className="rounded-md px-2 py-2 hover:bg-muted/50">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium">{s.term}</span>
-                      {s.state !== "completed" && (
-                        <span className="text-xs text-muted-foreground capitalize">{s.state}</span>
+                      <span className="text-sm font-medium">{t.term}</span>
+                      {t.state !== "completed" && (
+                        <span className="text-xs text-muted-foreground capitalize">{t.state}</span>
                       )}
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="text-xs text-muted-foreground tabular-nums">{semesterCredits(s)} cr</span>
-                      <StatusBadge status={s.status} />
+                      <span className="text-xs text-muted-foreground tabular-nums">{termCredits(t)} cr</span>
+                      <StatusBadge status={t.status} />
                     </div>
                   </div>
-                  {s.reasons.length > 0 && (
-                    <p className="mt-1 text-xs text-muted-foreground">{s.reasons.join(" · ")}</p>
+                  {t.reasons.length > 0 && (
+                    <p className="mt-1 text-xs text-muted-foreground">{t.reasons.join(" · ")}</p>
                   )}
                 </li>
               ))}
@@ -149,8 +192,80 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      <GraduationTimeline semesters={evaluated} expectedTerm={grad.expectedTerm} />
+      <GraduationTimeline terms={evaluated} expectedTerm={grad.expectedTerm} />
     </div>
+  );
+}
+
+const REQ_STATUS = {
+  complete: { icon: CheckCircle2, className: "text-emerald-600", label: "Done" },
+  on_track: { icon: CircleDashed, className: "text-sky-600", label: "In plan" },
+  missing: { icon: Circle, className: "text-red-500", label: "Missing" },
+} as const;
+
+function DegreeRequirements({
+  results,
+  diversity,
+  source,
+}: {
+  results: RequirementResult[];
+  diversity: { met: boolean; course?: string };
+  source: { label: string; url: string };
+}) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Degree requirements</CardTitle>
+        <CardDescription>
+          From the{" "}
+          <a href={source.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 underline-offset-4 hover:underline">
+            {source.label} <ExternalLink className="size-3" />
+          </a>
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ul className="space-y-3">
+          {results.map((r) => {
+            const s = REQ_STATUS[r.status];
+            const total = r.credits.done + r.credits.inProgress + r.credits.planned;
+            return (
+              <li key={r.requirement.id} className="flex gap-3">
+                <s.icon className={cn("mt-0.5 size-4 shrink-0", s.className)} aria-label={s.label} />
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="text-sm font-medium">{r.requirement.name}</p>
+                    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                      {Math.min(total, r.requirement.credits)} / {r.requirement.credits} cr
+                    </span>
+                  </div>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {r.assigned.length
+                      ? r.assigned
+                          .map((c) => (c.status === "done" ? c.displayCode : `${c.displayCode} (${c.status === "in_progress" ? "current" : "planned"})`))
+                          .join(", ")
+                      : "Nothing yet"}
+                  </p>
+                  {r.issues.length > 0 && <p className="text-xs text-red-600">{r.issues.join(" · ")}</p>}
+                </div>
+              </li>
+            );
+          })}
+          <li className="flex gap-3">
+            {diversity.met ? (
+              <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-sky-600" />
+            ) : (
+              <Circle className="mt-0.5 size-4 shrink-0 text-red-500" />
+            )}
+            <div className="space-y-0.5">
+              <p className="text-sm font-medium">Diversity requirement</p>
+              <p className="text-xs text-muted-foreground">
+                {diversity.met ? `Met by ${diversity.course}` : "Take one course from the diversity list"}
+              </p>
+            </div>
+          </li>
+        </ul>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -183,10 +298,10 @@ function StatCard({
 }
 
 function GraduationTimeline({
-  semesters,
+  terms,
   expectedTerm,
 }: {
-  semesters: { term: string; state: string; status: keyof typeof STATUS_STYLES }[];
+  terms: { term: string; state: string; status: TermStatus }[];
   expectedTerm: string | null;
 }) {
   return (
@@ -199,22 +314,22 @@ function GraduationTimeline({
       </CardHeader>
       <CardContent>
         <ol className="flex items-start overflow-x-auto pb-2">
-          {semesters.map((s) => (
-            <li key={s.term} className="flex min-w-16 flex-1 flex-col items-center gap-2 text-center">
+          {terms.map((t) => (
+            <li key={t.term} className="flex min-w-16 flex-1 flex-col items-center gap-2 text-center">
               <div className="flex w-full items-center">
                 <span className="h-px flex-1 bg-border" />
                 <span
                   className={cn(
                     "size-3 shrink-0 rounded-full",
-                    STATUS_STYLES[s.status].dot,
-                    s.state === "planned" && "opacity-40",
-                    s.state === "current" && "ring-4 ring-primary/20",
+                    STATUS_STYLES[t.status].dot,
+                    t.state === "planned" && "opacity-40",
+                    t.state === "current" && "ring-4 ring-primary/20",
                   )}
                 />
                 <span className="h-px flex-1 bg-border" />
               </div>
-              <span className={cn("text-[11px] whitespace-nowrap", s.state === "current" ? "font-semibold" : "text-muted-foreground")}>
-                {s.term}
+              <span className={cn("text-[11px] whitespace-nowrap", t.state === "current" ? "font-semibold" : "text-muted-foreground")}>
+                {t.term}
               </span>
             </li>
           ))}
