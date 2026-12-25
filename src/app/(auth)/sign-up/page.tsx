@@ -9,7 +9,12 @@ export default function SignUpPage() {
   return (
     <SignUpForm
       college={{ id: college.id, name: college.name, emailDomain: college.emailDomains[0] }}
-      programs={programs.map((p) => ({ id: p.id, name: p.name, catalogYear: p.catalogYear }))}
+      programs={programs.map((p) => ({
+        id: p.id,
+        name: p.name,
+        category: p.category,
+        detailed: p.requirements.length > 0,
+      }))}
       startTerms={startTermOptions(college)}
     />
   );

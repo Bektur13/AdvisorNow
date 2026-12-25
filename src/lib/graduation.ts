@@ -1,9 +1,13 @@
 import { earnedCredits, plannedCredits } from "./academics";
 import type { Term } from "./types";
 
-export function graduationSummary(terms: Term[], totalCredits: number) {
+/** `totalCredits` is undefined when the program's requirements aren't loaded yet. */
+export function graduationSummary(terms: Term[], totalCredits?: number) {
   const earned = earnedCredits(terms);
   const planned = plannedCredits(terms);
+  if (!totalCredits) {
+    return { earned, planned, total: null, percent: null, onTrack: null, expectedTerm: null, missing: null };
+  }
   const onTrack = earned + planned >= totalCredits;
   return {
     earned,

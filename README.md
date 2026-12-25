@@ -36,6 +36,11 @@ not changing code.
 - `src/data/colleges/bellevue-college.ts`: Bellevue College's quarter system,
   2026-27 academic calendar and the AA-DTA degree requirements, each with a link
   to its official source.
+- `src/data/colleges/bellevue-catalog.ts`: all 127 programs from the 2026-27
+  catalog's Programs of Study page, grouped by type. Students can pick any of
+  them. A program gets a full degree check once its detailed requirements are
+  added to `DETAILED` in `bellevue-college.ts`; until then the dashboard links
+  to its catalog page.
 - `src/data/colleges/index.ts`: the registry of supported colleges.
 - `src/lib/degree-audit.ts`: matches a student's courses to a program's requirements.
 - `src/data/sample-student.ts`: a sample student record, used until transcript

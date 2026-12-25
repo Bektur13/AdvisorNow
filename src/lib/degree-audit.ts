@@ -24,7 +24,7 @@ export type RequirementResult = {
 
 export type AuditResult = {
   requirements: RequirementResult[];
-  totalCredits: { done: number; inProgress: number; planned: number; needed: number };
+  totalCredits: { done: number; inProgress: number; planned: number; needed: number | null };
   diversity: { met: boolean; course?: string };
 };
 
@@ -137,7 +137,7 @@ export function auditDegree(program: Program, terms: Term[]): AuditResult {
       done: sumBy(pool, "done"),
       inProgress: sumBy(pool, "in_progress"),
       planned: sumBy(pool, "planned"),
-      needed: program.totalCredits,
+      needed: program.totalCredits ?? null,
     },
     diversity: { met: !program.diversityCourses || !!diversityCourse, course: diversityCourse?.displayCode },
   };

@@ -64,10 +64,10 @@ export function AppSidebar() {
           <div className="flex justify-between text-xs">
             <span className="text-muted-foreground">Credits</span>
             <span className="font-medium tabular-nums">
-              {grad.earned} / {grad.total}
+              {grad.total ? `${grad.earned} / ${grad.total}` : `${grad.earned} earned`}
             </span>
           </div>
-          <Progress value={grad.percent} aria-label="Degree progress" />
+          {grad.percent !== null && <Progress value={grad.percent} aria-label="Degree progress" />}
         </div>
         <div className="flex justify-between text-xs">
           <span className="text-muted-foreground">GPA</span>
@@ -75,7 +75,9 @@ export function AppSidebar() {
         </div>
         <div className="flex justify-between text-xs">
           <span className="text-muted-foreground">Graduation</span>
-          <span className="font-medium">{grad.expectedTerm ?? "Not on track"}</span>
+          <span className="font-medium">
+            {grad.onTrack === null ? "Not checked yet" : (grad.expectedTerm ?? "Not on track")}
+          </span>
         </div>
       </div>
     </aside>

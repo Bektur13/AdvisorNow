@@ -64,17 +64,38 @@ export type Requirement = {
   note?: string;
 };
 
+export type ProgramCategory =
+  | "transfer_associate"
+  | "non_transfer_associate"
+  | "professional_technical"
+  | "bachelors"
+  | "baccalaureate_certificate"
+  | "certificate";
+
+export const PROGRAM_CATEGORY_LABELS: Record<ProgramCategory, string> = {
+  transfer_associate: "Transfer associate degrees",
+  non_transfer_associate: "Non-transfer associate degrees",
+  professional_technical: "Professional/technical degrees",
+  bachelors: "Bachelor's degrees",
+  baccalaureate_certificate: "Baccalaureate certificates",
+  certificate: "Certificates",
+};
+
 export type Program = {
   id: string;
   collegeId: string;
   name: string;
-  award: string;
+  category: ProgramCategory;
   catalogYear: string;
-  totalCredits: number;
+  /** Unknown until the program's detailed requirements are loaded. */
+  totalCredits?: number;
   minGpa: number;
   /** Credits that must be earned at this college. */
   minResidentCredits?: number;
+  /** Empty when only the catalog listing is loaded, not the detailed requirements. */
   requirements: Requirement[];
+  /** The program's page in the official catalog. */
+  catalogUrl?: string;
   /** Courses that meet the diversity requirement (applied inside another area). */
   diversityCourses?: string[];
   source: Source;

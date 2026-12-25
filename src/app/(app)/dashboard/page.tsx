@@ -91,8 +91,15 @@ export default function DashboardPage() {
       )}
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Summary">
-        <StatCard icon={GraduationCap} label="Credits earned" value={`${grad.earned} / ${grad.total}`}>
-          <Progress value={grad.percent} className="mt-3" aria-label="Credits earned" />
+        <StatCard
+          icon={GraduationCap}
+          label="Credits earned"
+          value={grad.total ? `${grad.earned} / ${grad.total}` : String(grad.earned)}
+          hint={grad.total ? undefined : "Program total not loaded yet"}
+        >
+          {grad.percent !== null && (
+            <Progress value={grad.percent} className="mt-3" aria-label="Credits earned" />
+          )}
         </StatCard>
         <StatCard
           icon={TrendingUp}
@@ -109,8 +116,14 @@ export default function DashboardPage() {
         <StatCard
           icon={GraduationCap}
           label="Expected graduation"
-          value={grad.expectedTerm ?? "Off track"}
-          hint={grad.onTrack ? "Plan covers all credits" : `${grad.missing} credits not planned`}
+          value={grad.onTrack === null ? "Not checked" : (grad.expectedTerm ?? "Off track")}
+          hint={
+            grad.onTrack === null
+              ? "Needs your program's requirements"
+              : grad.onTrack
+                ? "Plan covers all credits"
+                : `${grad.missing} credits not planned`
+          }
         />
       </section>
 
@@ -154,11 +167,15 @@ export default function DashboardPage() {
             </Card>
           )}
 
-          <DegreeRequirements
-            results={audit.requirements}
-            diversity={audit.diversity}
-            source={program.source}
-          />
+          {program.requirements.length > 0 ? (
+            <DegreeRequirements
+              results={audit.requirements}
+              diversity={audit.diversity}
+              source={program.source}
+            />
+          ) : (
+            <RequirementsNotLoaded name={program.name} catalogUrl={program.catalogUrl} />
+          )}
         </div>
 
         <Card className="self-start">
@@ -192,7 +209,7 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      <GraduationTimeline terms={evaluated} expectedTerm={grad.expectedTerm} />
+      <GraduationTimeline terms={evaluated} expectedTerm={grad.expectedTerm} checked={grad.onTrack !== null} />
     </div>
   );
 }
@@ -269,6 +286,39 @@ function DegreeRequirements({
   );
 }
 
+function RequirementsNotLoaded({ name, catalogUrl }: { name: string; catalogUrl?: string }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Degree requirements</CardTitle>
+        <CardDescription>{name}</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <div className="flex gap-3 rounded-lg border border-dashed p-4">
+          <CircleDashed className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+          <div className="space-y-1">
+            <p className="text-sm font-medium">Detailed requirements aren&apos;t loaded yet</p>
+            <p className="text-xs text-muted-foreground">
+              AdvisorNow can&apos;t check your courses against this program until its requirements are
+              added. Your credits, GPA and quarter status above still work.
+            </p>
+          </div>
+        </div>
+        {catalogUrl && (
+          <a
+            href={catalogUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
+          >
+            See the requirements in the official catalog <ExternalLink className="size-3.5" />
+          </a>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 function StatCard({
   icon: Icon,
   label,
@@ -300,16 +350,22 @@ function StatCard({
 function GraduationTimeline({
   terms,
   expectedTerm,
+  checked,
 }: {
   terms: { term: string; state: string; status: TermStatus }[];
   expectedTerm: string | null;
+  checked: boolean;
 }) {
   return (
     <Card>
       <CardHeader>
         <CardTitle>Road to graduation</CardTitle>
         <CardDescription>
-          {expectedTerm ? `On track to graduate in ${expectedTerm}` : "Your plan doesn't cover all required credits yet"}
+          {!checked
+            ? "Your quarters so far. Graduation can be checked once your program's requirements are loaded."
+            : expectedTerm
+              ? `On track to graduate in ${expectedTerm}`
+              : "Your plan doesn't cover all required credits yet"}
         </CardDescription>
       </CardHeader>
       <CardContent>

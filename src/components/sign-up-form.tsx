@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { ProgramPicker, type ProgramOption } from "@/components/program-picker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { authClient } from "@/lib/auth-client";
@@ -23,7 +24,7 @@ const STUDENT_TYPES: { value: StudentType; title: string; text: string; icon: ty
 
 type Props = {
   college: { id: string; name: string; emailDomain: string };
-  programs: { id: string; name: string; catalogYear: string }[];
+  programs: ProgramOption[];
   startTerms: string[];
 };
 
@@ -42,6 +43,7 @@ export function SignUpForm({ college, programs, startTerms }: Props) {
   const [serverError, setServerError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
+  const selectedProgram = programs.find((p) => p.id === programId);
   const domain = email.trim().toLowerCase().split("@")[1] ?? "";
   const isCollegeEmail = domain === college.emailDomain || domain.endsWith(`.${college.emailDomain}`);
   const errors = {
@@ -158,21 +160,16 @@ export function SignUpForm({ college, programs, startTerms }: Props) {
             {show(errors.password)}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
+          <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
             <div className="space-y-2">
               <Label>Program</Label>
-              <Select value={programId} onValueChange={setProgramId}>
-                <SelectTrigger className="w-full" aria-label="Program">
-                  <SelectValue placeholder="Choose your program" />
-                </SelectTrigger>
-                <SelectContent>
-                  {programs.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.name} ({p.catalogYear})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <ProgramPicker programs={programs} value={programId} onChange={setProgramId} />
+              {selectedProgram && !selectedProgram.detailed && (
+                <p className="text-xs text-muted-foreground">
+                  Detailed requirements for this program aren&apos;t loaded yet. You can still sign up
+                  and track credits, GPA and quarter status.
+                </p>
+              )}
               {show(errors.program)}
             </div>
             <div className="space-y-2">

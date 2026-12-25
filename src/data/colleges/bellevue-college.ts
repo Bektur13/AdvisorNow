@@ -1,5 +1,6 @@
 import type { CalendarEvent, College, Program, Source } from "@/lib/college-types";
 import { parseCourseList } from "@/lib/courses";
+import { BC_CATALOG_PROGRAMS, BC_CATALOG_YEAR } from "./bellevue-catalog";
 
 export const BELLEVUE_COLLEGE: College = {
   id: "bellevue-college",
@@ -186,12 +187,19 @@ const DTA_WORKSHEET: Source = {
   url: "https://www.bellevuecollege.edu/wp-content/uploads/2025/08/AssociateArtsScienceWorksheet_2025-26.pdf",
 };
 
+function catalogUrl(poid: number) {
+  return `https://catalog.bellevuecollege.edu/preview_program.php?catoid=16&poid=${poid}`;
+}
+
+const AA_DTA_POID = 4953;
+
 export const BELLEVUE_AA_DTA: Program = {
   id: "bc-aa-dta",
   collegeId: BELLEVUE_COLLEGE.id,
-  name: "Associate in Arts & Sciences (DTA)",
-  award: "AAS-DTA",
+  name: "Associate in Arts and Sciences, AAS-DTA",
+  category: "transfer_associate",
   catalogYear: "2025-26",
+  catalogUrl: catalogUrl(AA_DTA_POID),
   totalCredits: 90,
   minGpa: 2.0,
   minResidentCredits: 30,
@@ -262,4 +270,29 @@ export const BELLEVUE_AA_DTA: Program = {
   ],
 };
 
-export const BELLEVUE_PROGRAMS: Program[] = [BELLEVUE_AA_DTA];
+const CATALOG_SOURCE: Source = {
+  label: `Bellevue College ${BC_CATALOG_YEAR} Catalog`,
+  url: "https://catalog.bellevuecollege.edu/content.php?catoid=16&navoid=1105",
+};
+
+/** Programs with detailed requirements, by catalog id. The rest are listed from the catalog only. */
+const DETAILED: Record<number, Program> = {
+  [AA_DTA_POID]: BELLEVUE_AA_DTA,
+};
+
+/** Every program in the catalog, in catalog order. */
+export const BELLEVUE_PROGRAMS: Program[] = BC_CATALOG_PROGRAMS.map(
+  ({ poid, name, category }) =>
+    DETAILED[poid] ?? {
+      id: `bc-${poid}`,
+      collegeId: BELLEVUE_COLLEGE.id,
+      name,
+      category,
+      catalogYear: BC_CATALOG_YEAR,
+      // Bellevue College requires a 2.00 GPA in the courses applied to any degree or certificate.
+      minGpa: 2.0,
+      requirements: [],
+      catalogUrl: catalogUrl(poid),
+      source: CATALOG_SOURCE,
+    },
+);
