@@ -1,10 +1,11 @@
-import type { CalendarEvent, College, Program } from "@/lib/college-types";
+import type { CalendarEvent, College, PolicyTopic, Program } from "@/lib/college-types";
 import {
   BELLEVUE_CALENDAR,
   BELLEVUE_COLLEGE,
   BELLEVUE_MISSING_DATA,
   BELLEVUE_PROGRAMS,
 } from "./bellevue-college";
+import { BELLEVUE_POLICIES } from "./bellevue-policies";
 import { BELLEVUE_PREREQUISITES } from "./bellevue-prerequisites";
 
 type CollegeData = {
@@ -14,6 +15,7 @@ type CollegeData = {
   missingData?: { title: string; detail: string; url: string };
   /** Simplified course sequences: course code → codes that must be passed first. */
   prerequisites: Record<string, string[]>;
+  policies: PolicyTopic[];
 };
 
 // Add a college by adding its data file here.
@@ -24,6 +26,7 @@ const REGISTRY: Record<string, CollegeData> = {
     calendar: BELLEVUE_CALENDAR,
     missingData: BELLEVUE_MISSING_DATA,
     prerequisites: BELLEVUE_PREREQUISITES,
+    policies: BELLEVUE_POLICIES,
   },
 };
 

@@ -12,6 +12,8 @@ export const BELLEVUE_COLLEGE: College = {
   fullTimeCredits: 12,
   international: {
     maxOnlineCoursesTowardFullTime: 1,
+    // "A minimum of 12 credits with a minimum 7 credits in-person or hybrid" (International Education, Basic Regulations).
+    minInPersonCredits: 7,
     summerOptional: true,
   },
   links: {

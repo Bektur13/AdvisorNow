@@ -17,6 +17,8 @@ export type College = {
   international: {
     /** Federal rule: at most one online class per term counts toward full-time. */
     maxOnlineCoursesTowardFullTime: number;
+    /** The college's own rule: credits each term that must be in person or hybrid. */
+    minInPersonCredits?: number;
     /** Summer is a vacation term for continuing F-1 students. */
     summerOptional: boolean;
   };
@@ -101,4 +103,38 @@ export type Program = {
   /** Courses that meet the diversity requirement (applied inside another area). */
   diversityCourses?: string[];
   source: Source;
+};
+
+/** Who a policy applies to. "domestic" means U.S. citizens, permanent residents and other non-F-1 students. */
+export type PolicyAudience = "all" | "international" | "domestic";
+
+export type PolicyCategory = "status" | "work" | "academics" | "money" | "enrollment";
+
+export const POLICY_CATEGORY_LABELS: Record<PolicyCategory, string> = {
+  status: "Visa status",
+  work: "Working",
+  academics: "Grades and standing",
+  money: "Tuition and financial aid",
+  enrollment: "Registration and withdrawal",
+};
+
+/** One policy, written in plain words, with its official sources. */
+export type PolicyTopic = {
+  id: string;
+  title: string;
+  audience: PolicyAudience;
+  category: PolicyCategory;
+  /** One or two sentences: what it is and why it matters. */
+  summary: string;
+  /** The rules, one per line. */
+  points: string[];
+  /** What to do, in order, if there's a process. */
+  steps?: string[];
+  /** A question a student could ask the AI advisor about it. */
+  askExample: string;
+  /** Extra search words. */
+  keywords?: string[];
+  sources: Source[];
+  /** When the sources were last checked, YYYY-MM-DD. */
+  checked: string;
 };

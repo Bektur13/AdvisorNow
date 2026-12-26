@@ -76,7 +76,7 @@ export function AppSidebar() {
         <div className="flex justify-between text-xs">
           <span className="text-muted-foreground">Graduation</span>
           <span className="font-medium">
-            {grad.onTrack === null ? "Not checked yet" : (grad.expectedTerm ?? "Not on track")}
+            {terms.length === 0 ? "No plan yet" : grad.onTrack === null ? "Not checked yet" : (grad.expectedTerm ?? "Not on track")}
           </span>
         </div>
       </div>

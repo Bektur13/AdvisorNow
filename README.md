@@ -47,6 +47,29 @@ so the API key never reaches the browser.
 
 ## My Plan (Claude-generated degree plans)
 
+### Step 1: the student's courses come from their unofficial transcript
+
+Colleges don't give us access to their systems, so students upload the
+unofficial transcript PDF (or a screenshot) from ctcLink:
+
+1. `POST /api/transcript/read`: Claude reads the file into JSON
+   (`src/lib/transcript/extract.ts`). The file is never stored; names, IDs and
+   birth dates are ignored.
+2. `checkRecord` (`src/lib/transcript/check.ts`, pure code) cleans it up and
+   compares the courses with the credit and GPA totals printed on the
+   transcript, so a misread grade or missing course is flagged.
+3. The student reviews an editable table, fixes anything, marks online
+   classes (needed for F-1 rules), and saves (`POST /api/transcript`).
+   Only the confirmed courses are stored, in `student_transcripts`.
+4. Saving starts plan generation right away.
+
+Until a transcript is saved, My Plan shows the upload screen and the
+dashboard shows an upload banner. "Try a sample transcript" loads demo data,
+and upcoming students can start without a transcript. Reading costs about
+$0.03 (measured); limits are 10 per student and 60 in total per day.
+
+### Step 2: the plan
+
 **Generate my plan** / **Re-plan** on the My Plan page (`src/app/api/plan/route.ts`):
 
 1. Claude drafts a quarter-by-quarter plan as structured JSON
@@ -67,6 +90,26 @@ Cost: about $0.06–0.08 per plan (measured). Limits: 5 plans per student and
 Prerequisites are a simplified list in
 `src/data/colleges/bellevue-prerequisites.ts`. Run the checker's tests with
 `npm test`.
+
+## Policies
+
+`src/data/colleges/bellevue-policies.ts` holds Bellevue College policies in
+plain words. Each one says who it applies to (F-1 students, residents, or
+everyone), lists its official sources, and records when they were checked.
+Students see the ones for them first, with search and topic filters.
+
+- **F-1 students** also get a personal summary (`src/lib/f1-status.ts`, pure
+  code with tests): whether this quarter meets full-time rules (12 credits,
+  7 in person or hybrid, 1 online class), whether CPT is possible for their
+  program (paused since Fall 2026 for elective internships), and their OPT
+  filing window and key dates, from their plan or I-20 end date.
+- **Residents** see residency for tuition, FAFSA/WASFA and the Washington
+  College Grant, and Satisfactory Academic Progress for keeping aid.
+- **Everyone** sees academic standing, course repeats and refunds.
+- The AI advisor gets the same policies and the F-1 summary, so chat answers
+  match the page. "Ask the advisor" buttons send a question to the chat.
+
+When a policy changes, edit its entry and update `checked`.
 
 ## How college data works
 

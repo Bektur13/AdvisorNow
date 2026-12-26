@@ -1,7 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowRight,
+  FileUp,
   BookOpen,
   CheckCircle2,
   Circle,
@@ -37,7 +40,7 @@ const ALERT_STYLES: Record<AlertLevel, { icon: typeof Info; className: string }>
 };
 
 export default function DashboardPage() {
-  const { profile, college, program, terms, immigration, calendar } = useStudent();
+  const { profile, college, program, terms, immigration, calendar, transcript } = useStudent();
   const termWord = college.termSystem === "quarter" ? "quarter" : "semester";
   const evaluated = terms.map((t) => ({ ...t, ...evaluateTerm(t, college, profile.international) }));
   const current = evaluated.find((t) => t.state === "current");
@@ -72,6 +75,24 @@ export default function DashboardPage() {
           {program.name} · {college.name} · Started {profile.startTerm}
         </p>
       </header>
+
+      {!transcript && (
+        <Link
+          href="/plan"
+          className="flex items-center gap-4 rounded-lg border border-violet-200 bg-violet-50/70 p-4 transition-colors hover:bg-violet-50 dark:border-violet-500/30 dark:bg-violet-500/10"
+        >
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300">
+            <FileUp className="size-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium">Upload your unofficial transcript</p>
+            <p className="text-sm text-muted-foreground">
+              Your credits, GPA and progress show up here once your classes and grades are read from your transcript.
+            </p>
+          </div>
+          <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
+        </Link>
+      )}
 
       {alerts.length > 0 && (
         <section className="grid gap-3 md:grid-cols-2" aria-label="Alerts">
@@ -116,9 +137,11 @@ export default function DashboardPage() {
         <StatCard
           icon={GraduationCap}
           label="Expected graduation"
-          value={grad.onTrack === null ? "Not checked" : (grad.expectedTerm ?? "Off track")}
+          value={terms.length === 0 ? "No plan yet" : grad.onTrack === null ? "Not checked" : (grad.expectedTerm ?? "Off track")}
           hint={
-            grad.onTrack === null
+            terms.length === 0
+              ? "Upload your transcript on My Plan"
+              : grad.onTrack === null
               ? "Needs your program's requirements"
               : grad.onTrack
                 ? "Plan covers all credits"

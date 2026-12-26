@@ -1,55 +1,23 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { refundDailyQuota, takeDailyQuota } from "@/lib/quota";
 import type { PlanDraft, PlanIssue, SavedPlan } from "./types";
 
 // Generating a plan costs more than a chat message, so the limits are lower.
 export const PLAN_LIMIT_PER_STUDENT = Number(process.env.PLAN_DAILY_LIMIT_PER_STUDENT ?? 5);
 export const PLAN_LIMIT_TOTAL = Number(process.env.PLAN_DAILY_LIMIT_TOTAL ?? 30);
 
-const ALL = "*";
-
-/**
- * Counts one plan generation for today. Returns why it's refused, or null if allowed.
- * Both counters are incremented first and checked after, in one transaction, so
- * requests arriving at the same moment can't slip past the limits.
- */
+/** Counts one plan generation for today. Returns why it's refused, or null if allowed. */
 export async function takePlanQuota(userId: string): Promise<string | null> {
-  const client = await db.connect();
-  try {
-    await client.query("BEGIN");
-    const bump = (id: string) =>
-      client.query<{ count: number }>(
-        `INSERT INTO plan_usage (user_id, day, count) VALUES ($1, CURRENT_DATE, 1)
-         ON CONFLICT (user_id, day) DO UPDATE SET count = plan_usage.count + 1
-         RETURNING count`,
-        [id],
-      );
-    const total = (await bump(ALL)).rows[0]!.count;
-    const mine = (await bump(userId)).rows[0]!.count;
-    if (total > PLAN_LIMIT_TOTAL) {
-      await client.query("ROLLBACK");
-      return "Plan generation has reached today's limit for everyone. Please try again tomorrow.";
-    }
-    if (mine > PLAN_LIMIT_PER_STUDENT) {
-      await client.query("ROLLBACK");
-      return `You've generated ${PLAN_LIMIT_PER_STUDENT} plans today. You can make a new one tomorrow.`;
-    }
-    await client.query("COMMIT");
-    return null;
-  } catch (err) {
-    await client.query("ROLLBACK").catch(() => {});
-    throw err;
-  } finally {
-    client.release();
-  }
+  const hit = await takeDailyQuota("plan_usage", userId, { perStudent: PLAN_LIMIT_PER_STUDENT, total: PLAN_LIMIT_TOTAL });
+  if (hit === "total") return "Plan generation has reached today's limit for everyone. Please try again tomorrow.";
+  if (hit === "student") return `You've generated ${PLAN_LIMIT_PER_STUDENT} plans today. You can make a new one tomorrow.`;
+  return null;
 }
 
 /** Gives back a generation that failed before a plan was saved. */
-export async function refundPlanQuota(userId: string) {
-  await db.query(
-    "UPDATE plan_usage SET count = GREATEST(count - 1, 0) WHERE user_id = ANY($1) AND day = CURRENT_DATE",
-    [[userId, ALL]],
-  );
+export function refundPlanQuota(userId: string) {
+  return refundDailyQuota("plan_usage", userId);
 }
 
 type Row = {

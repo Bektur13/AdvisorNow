@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   CheckCircle2,
   ExternalLink,
+  FileText,
   GraduationCap,
   Loader2,
   MessageSquareQuote,
@@ -32,10 +32,11 @@ import { evaluateTerm } from "@/lib/academics";
 import { normalizeCode } from "@/lib/courses";
 import { auditDegree } from "@/lib/degree-audit";
 import { graduationSummary } from "@/lib/graduation";
-import type { PlanEvent, PlanIssue } from "@/lib/plan/types";
+import type { PlanIssue } from "@/lib/plan/types";
 import type { Course } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { TermCard, type TermView } from "./term-card";
+import type { PlanGenerator } from "./use-plan-generator";
 
 const MAX_REQUEST = 500;
 
@@ -47,17 +48,20 @@ const QUICK_REQUESTS = [
   { label: "Lighter quarters", text: "I'd like lighter quarters, even if it takes longer." },
 ];
 
-export function PlanView() {
+export function PlanView({
+  generator,
+  onReplaceTranscript,
+}: {
+  generator: PlanGenerator;
+  onReplaceTranscript: () => void;
+}) {
   const student = useStudent();
-  const { program, college, profile, plan, terms, record } = student;
-  const router = useRouter();
+  const { program, college, profile, plan, terms, record, transcript } = student;
+  const { progress, error, generating } = generator;
 
   const [open, setOpen] = useState(false);
   const [request, setRequest] = useState("");
-  const [progress, setProgress] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
-  const generating = progress !== null;
   const issues = plan?.issues ?? [];
   const errors = issues.filter((i) => i.level === "error");
   const warnings = issues.filter((i) => i.level === "warning");
@@ -70,47 +74,7 @@ export function PlanView() {
 
   async function generate(wish: string) {
     setOpen(false);
-    setError(null);
-    setProgress("Starting…");
-    try {
-      const res = await fetch("/api/plan", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ request: wish.trim() || null }),
-      });
-      if (!res.ok || !res.body) {
-        setError((await res.text()) || "Couldn't make a plan. Please try again.");
-        return;
-      }
-      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-      let buffer = "";
-      let finished = false;
-      while (!finished) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += value;
-        const lines = buffer.split("\n");
-        buffer = lines.pop() ?? "";
-        for (const line of lines.filter(Boolean)) {
-          const event = JSON.parse(line) as PlanEvent;
-          if (event.type === "progress") setProgress(event.message);
-          else if (event.type === "error") {
-            setError(event.message);
-            finished = true;
-          } else {
-            setRequest("");
-            finished = true;
-            // Reload the student so the dashboard and AI chat see the new plan too.
-            router.refresh();
-          }
-        }
-      }
-      if (!finished) setError("The connection was lost. Your plan may still be saved: reload the page in a minute.");
-    } catch {
-      setError("Couldn't reach the server. Check your connection and try again.");
-    } finally {
-      setProgress(null);
-    }
+    if (await generator.generate(wish)) setRequest("");
   }
 
   return (
@@ -120,17 +84,29 @@ export function PlanView() {
           <h1 className="text-2xl font-semibold tracking-tight">My Plan</h1>
           <p className="text-sm text-muted-foreground">
             {program.name} · Catalog {program.catalogYear}
+            {transcript && (
+              <>
+                {" · "}
+                {transcript.source === "upload" ? `Transcript from ${shortDate(transcript.createdAt)}` : transcript.source === "sample" ? "Sample transcript" : "No transcript (new student)"}
+              </>
+            )}
             {plan && (
               <>
-                {" · "}Version {plan.version}, made {new Date(plan.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                {" · "}Plan version {plan.version}, {shortDate(plan.createdAt)}
               </>
             )}
           </p>
         </div>
-        <Button onClick={() => (plan ? setOpen(true) : generate(""))} disabled={generating}>
-          {generating ? <Loader2 className="animate-spin" /> : plan ? <RefreshCw /> : <Sparkles />}
-          {generating ? "Working…" : plan ? "Re-plan" : "Generate my plan"}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={onReplaceTranscript} disabled={generating}>
+            <FileText />
+            {transcript?.source === "upload" ? "New transcript" : "Upload transcript"}
+          </Button>
+          <Button onClick={() => (plan ? setOpen(true) : generate(""))} disabled={generating}>
+            {generating ? <Loader2 className="animate-spin" /> : plan ? <RefreshCw /> : <Sparkles />}
+            {generating ? "Working…" : plan ? "Re-plan" : "Generate my plan"}
+          </Button>
+        </div>
       </header>
 
       {error && (
@@ -155,7 +131,7 @@ export function PlanView() {
       {generating ? (
         <GeneratingState message={progress} count={Math.max(2, upcoming.length - 1)} />
       ) : plan ? (
-        <ClaudeSummary
+        <PlanSummary
           summary={plan.summary}
           questions={plan.advisorQuestions}
           request={plan.request}
@@ -204,6 +180,10 @@ export function PlanView() {
 }
 
 // ---------------------------------------------------------------------------
+
+function shortDate(iso: string) {
+  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
 
 function buildViews(student: ReturnType<typeof useStudent>): TermView[] {
   const { terms, college, profile, plan } = student;
@@ -317,14 +297,14 @@ function CheckStat({ hasPlan, errors, warnings }: { hasPlan: boolean; errors: nu
       </CardHeader>
       <CardContent className="text-xs text-muted-foreground">
         {!hasPlan
-          ? "Runs on every plan Claude makes"
+          ? "Runs on every new plan"
           : `Credits, F-1 rules, prerequisites, requirements${warnings ? ` · ${warnings} to double-check` : ""}`}
       </CardContent>
     </Card>
   );
 }
 
-function ClaudeSummary({
+function PlanSummary({
   summary,
   questions,
   request,
@@ -342,7 +322,7 @@ function ClaudeSummary({
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <Sparkles className="size-4 text-violet-600 dark:text-violet-400" />
-          Claude&apos;s summary
+          Plan summary
         </CardTitle>
         {request && (
           <CardDescription className="flex items-start gap-1.5">
@@ -397,16 +377,15 @@ function EmptyState({ onGenerate }: { onGenerate: () => void }) {
         <div className="flex size-11 items-center justify-center rounded-full bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">
           <Sparkles className="size-5" />
         </div>
-        <h2 className="text-lg font-semibold">Let Claude build your plan</h2>
+        <h2 className="text-lg font-semibold">Build your plan</h2>
         <p className="text-sm text-muted-foreground">
-          Claude reads your classes, grades and credits, retakes anything you failed, and plans every quarter until
+          AdvisorNow reads your classes, grades and credits, retakes anything you failed, and plans every quarter until
           graduation. Every plan is checked against credit, visa, prerequisite and degree rules.
         </p>
         <Button onClick={onGenerate} className="mt-1">
           <Sparkles />
           Generate my plan
         </Button>
-        <p className="text-xs text-muted-foreground">Below: the plan from your record so far.</p>
       </CardContent>
     </Card>
   );
@@ -452,7 +431,7 @@ function ReplanDialog({
         <DialogHeader>
           <DialogTitle>Re-plan</DialogTitle>
           <DialogDescription>
-            Tell Claude what changed, or leave it empty to rebuild from your latest record. Your current plan is kept as
+            Tell us what changed, or leave it empty to rebuild from your latest record. Your current plan is kept as
             an earlier version.
           </DialogDescription>
         </DialogHeader>

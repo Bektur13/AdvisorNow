@@ -19,6 +19,8 @@ export async function POST(request: Request) {
   const current = await getCurrentStudent();
   if (!current) return textError(401, "Please sign in to make a plan.");
 
+  if (!current.student.transcript) return textError(400, "Add your courses first: upload your transcript on the My Plan page.");
+
   const body = (await request.json().catch(() => null)) as { request?: unknown } | null;
   const raw = body?.request;
   if (raw !== undefined && raw !== null && typeof raw !== "string") return textError(400, "That request couldn't be read.");

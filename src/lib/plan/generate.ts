@@ -42,7 +42,7 @@ export async function generatePlan(
   let best: { plan: PlanDraft; issues: PlanIssue[] } | null = null;
 
   for (let attempt = 0; attempt <= MAX_FIXES; attempt++) {
-    onProgress(attempt === 0 ? "Claude is drafting your plan…" : `Fixing ${countErrors(best!.issues)} problem${countErrors(best!.issues) === 1 ? "" : "s"} the plan check found…`);
+    onProgress(attempt === 0 ? "Drafting your plan…" : `Fixing ${countErrors(best!.issues)} problem${countErrors(best!.issues) === 1 ? "" : "s"} the plan check found…`);
 
     const stream = client.beta.messages.stream({
       model: MODEL,
@@ -59,7 +59,7 @@ export async function generatePlan(
     const final = await stream.finalMessage();
     logUsage(`Plan generation (attempt ${attempt + 1})`, MODEL, final.usage);
 
-    if (final.stop_reason === "refusal") throw new PlanGenerationError("Claude couldn't make this plan. Try again or change your request.");
+    if (final.stop_reason === "refusal") throw new PlanGenerationError("This plan couldn't be made. Try again or change your request.");
     if (final.stop_reason === "max_tokens") throw new PlanGenerationError("The plan was too long to finish. Try again.");
 
     const text = final.content.find((b) => b.type === "text")?.text;
@@ -67,7 +67,7 @@ export async function generatePlan(
     try {
       plan = JSON.parse(text ?? "") as PlanDraft;
     } catch {
-      throw new PlanGenerationError("Claude's plan couldn't be read. Try again.");
+      throw new PlanGenerationError("The plan couldn't be read. Try again.");
     }
 
     onProgress("Checking credits, prerequisites, visa rules and degree requirements…");
@@ -170,11 +170,12 @@ function buildSystemPrompt(student: Student, allowedTerms: string[]) {
 # Rules
 - Plan only these terms, in order: ${allowedTerms.join(", ")}. Stop once every requirement and the total credits are met.
 - ${profile.international
-    ? `The student is on an F-1 visa: every Fall, Winter and Spring needs at least ${college.fullTimeCredits} credits, with at most ${college.international.maxOnlineCoursesTowardFullTime} online class counting toward that. Summer is optional; leave it out unless the student asks for it or it's needed.`
+    ? `The student is on an F-1 visa: every Fall, Winter and Spring needs at least ${college.fullTimeCredits} credits, with at most ${college.international.maxOnlineCoursesTowardFullTime} online class counting toward that${college.international.minInPersonCredits ? ` and at least ${college.international.minInPersonCredits} credits in person or hybrid` : ""}. Summer is optional; leave it out unless the student asks for it or it's needed.`
     : `Aim for full-time (${college.fullTimeCredits}+ credits) in Fall, Winter and Spring. Summer is optional.`}
 - Aim for about 15 credits a ${college.termSystem}. Never more than 20.
 - Never plan a course the student already passed or is taking now.
 - Every failed course that isn't passed or in progress must be retaken, as early as its prerequisites allow. Mark it retake: true.
+- Courses with W (withdrawal), I (incomplete) or N (audit) earned no credit. Plan them again only if a requirement still needs them.
 - If the student says they're failing, withdrew from or were dropped from a course they're taking now, plan it again as a retake (retake: true) and move courses that need it to later ${college.termSystem}s.
 - Put prerequisites in an earlier ${college.termSystem}. Known sequences:
 ${prereqLines}

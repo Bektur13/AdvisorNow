@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import Markdown, { type Components } from "react-markdown";
 import { useRouter } from "next/navigation";
 import { Bot, LogOut, SendHorizontal } from "lucide-react";
@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { authClient } from "@/lib/auth-client";
 import { useStudent } from "@/components/student-context";
+import { onAskAdvisor } from "@/lib/ask-advisor";
 import { cn } from "@/lib/utils";
 
 type Message = { role: "user" | "assistant"; text: string; error?: boolean };
@@ -106,6 +107,10 @@ function AdvisorChat({ firstName }: { firstName: string }) {
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages]);
+
+  // Questions sent from other pages, such as "Ask the advisor" on Policies.
+  const onAsk = useEffectEvent((question: string) => void send(question));
+  useEffect(() => onAskAdvisor(onAsk), []);
 
   async function send(text: string) {
     const trimmed = text.trim();

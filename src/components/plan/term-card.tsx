@@ -2,7 +2,7 @@ import { CalendarCheck, CircleDot, Monitor, RotateCcw, Sparkles } from "lucide-r
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/status-badge";
-import { termCredits } from "@/lib/academics";
+import { isFailing, termCredits } from "@/lib/academics";
 import type { PlanIssue } from "@/lib/plan/types";
 import type { Course, Term, TermStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -45,7 +45,7 @@ export function TermCard({ term, requirementOf }: { term: TermView; requirementO
           <CardTitle className="text-base">{term.term}</CardTitle>
           <p className={cn("flex items-center gap-1 text-xs font-medium", state.className)}>
             <StateIcon className="size-3.5" />
-            {term.state === "planned" && term.generated ? "Planned by Claude" : state.label}
+            {term.state === "planned" && term.generated ? "Planned for you" : state.label}
           </p>
         </div>
         <div className="flex flex-col items-end gap-1.5">
@@ -83,7 +83,7 @@ export function TermCard({ term, requirementOf }: { term: TermView; requirementO
 }
 
 function CourseRow({ course, requirement }: { course: Course; requirement: string | null }) {
-  const failed = course.grade === "F" || course.grade === "W";
+  const failed = isFailing(course.grade) || course.grade === "W";
   return (
     <li className={cn("flex items-start gap-3 px-4 py-2.5", failed && "bg-red-50/70 dark:bg-red-500/10")}>
       <div className="min-w-0 flex-1 space-y-1">
@@ -124,14 +124,14 @@ function CourseRow({ course, requirement }: { course: Course; requirement: strin
 function GradePill({ grade }: { grade: string }) {
   const letter = grade[0];
   const className =
-    letter === "A" || letter === "B"
+    letter === "A" || letter === "B" || grade === "P" || grade === "S"
       ? "bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-400"
-      : letter === "C"
+      : letter === "C" || grade === "W" || grade === "I" || grade === "N"
         ? "bg-amber-50 text-amber-800 ring-amber-600/25 dark:bg-amber-500/10 dark:text-amber-400"
         : "bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-500/10 dark:text-red-400";
   return (
     <span className={cn("rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums ring-1 ring-inset", className)}>
-      {grade === "F" ? "F · Failed" : grade}
+      {isFailing(grade) ? `${grade} · Failed` : grade === "W" ? "W · Withdrew" : grade}
     </span>
   );
 }

@@ -1,15 +1,16 @@
 import "server-only";
 import { getSession } from "./auth";
 import { latestPlan } from "./plan/store";
+import { latestTranscript } from "./transcript/store";
 import { buildStudent } from "./student";
 import type { StudentType } from "./types";
 
-/** The signed-in student with their college data and latest plan, or null when signed out. */
+/** The signed-in student with their college data, transcript and latest plan, or null when signed out. */
 export async function getCurrentStudent() {
   const session = await getSession();
   if (!session) return null;
   const { user } = session;
-  const plan = await latestPlan(user.id);
+  const [transcript, plan] = await Promise.all([latestTranscript(user.id), latestPlan(user.id)]);
   const student = buildStudent({
     name: user.name,
     email: user.email,
@@ -18,6 +19,6 @@ export async function getCurrentStudent() {
     programId: user.programId,
     startTerm: user.startTerm,
     international: user.international,
-  }, plan);
+  }, transcript, plan);
   return { userId: user.id, student };
 }

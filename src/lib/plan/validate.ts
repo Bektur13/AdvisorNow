@@ -1,4 +1,4 @@
-import { evaluateTerm, isPassing, termCredits } from "@/lib/academics";
+import { evaluateTerm, isFailing, isPassing, termCredits } from "@/lib/academics";
 import type { CalendarEvent, College, Program } from "@/lib/college-types";
 import { normalizeCode } from "@/lib/courses";
 import { auditDegree } from "@/lib/degree-audit";
@@ -92,7 +92,7 @@ export function validatePlan(draft: PlanDraft, ctx: PlanContext): PlanIssue[] {
       const code = normalizeCode(c.code);
       if (t.state === "current") inProgress.add(code);
       else if (isPassing(c.grade)) passed.add(code);
-      else failed.add(code);
+      else if (isFailing(c.grade)) failed.add(code);
     }
   }
   for (const code of passed) failed.delete(code);

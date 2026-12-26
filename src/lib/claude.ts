@@ -25,7 +25,7 @@ export function logUsage(label: string, model: string, usage: Anthropic.Beta.Bet
 /** A message for the student when a request to Claude fails. `who` is e.g. "The AI advisor". */
 export function errorText(err: unknown, who: string) {
   if (err instanceof Anthropic.AuthenticationError) {
-    return `${who}'s Claude sign-in or API key isn't valid. Run \`ant auth login\` again or check ANTHROPIC_API_KEY.`;
+    return `${who}'s AI sign-in or API key isn't valid. Run \`ant auth login\` again or check ANTHROPIC_API_KEY.`;
   }
   if (err instanceof Anthropic.RateLimitError) return `${who} is busy right now. Please try again in a minute.`;
   if (err instanceof Anthropic.BadRequestError && /credit balance/i.test(err.message)) {

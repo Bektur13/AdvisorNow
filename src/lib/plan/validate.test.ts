@@ -59,6 +59,17 @@ describe("validatePlan", () => {
     assert.ok(messages(p).some((m) => m.includes("2 online classes")));
   });
 
+  it("needs 7 in-person credits a quarter for F-1 students", () => {
+    // 16 credits with one online class counts as full-time, but only 6 credits are in person.
+    const p = structuredClone(GOOD);
+    p.terms[0].courses = [
+      course("PHYS 122", "natural-sciences", { credits: 3 }),
+      course("SOC& 101", "social-sciences", { credits: 3 }),
+      course("MUSC 105", "humanities", { online: true, credits: 10 }),
+    ];
+    assert.ok(messages(p).some((m) => m.includes("6 in-person credits")));
+  });
+
   it("lets part-time students go under 12 credits with only a warning", () => {
     const p = plan(term("Spring 2027", course("PHYS 122", "natural-sciences"), course("SOC& 101", "social-sciences")), GOOD.terms[1]);
     const issues = validatePlan(p, { ...ctx, international: false, immigration: null });

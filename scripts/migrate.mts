@@ -5,7 +5,12 @@ import { getMigrations } from "better-auth/db/migration";
 import { authOptions } from "../src/lib/auth-options";
 import { db } from "../src/lib/db";
 import { CREATE_USAGE_TABLE } from "../src/lib/advisor/schema";
-import { CREATE_PLAN_USAGE_TABLE, CREATE_PLANS_TABLE } from "../src/lib/plan/schema";
+import {
+  CREATE_PLAN_USAGE_TABLE,
+  CREATE_PLANS_TABLE,
+  CREATE_TRANSCRIPT_USAGE_TABLE,
+  CREATE_TRANSCRIPTS_TABLE,
+} from "../src/lib/plan/schema";
 
 const { toBeCreated, toBeAdded, runMigrations } = await getMigrations(authOptions);
 if (!toBeCreated.length && !toBeAdded.length) {
@@ -20,5 +25,7 @@ await db.query(CREATE_USAGE_TABLE);
 console.log("Advisor usage table ready.");
 await db.query(CREATE_PLANS_TABLE);
 await db.query(CREATE_PLAN_USAGE_TABLE);
-console.log("Plan tables ready.");
+await db.query(CREATE_TRANSCRIPTS_TABLE);
+await db.query(CREATE_TRANSCRIPT_USAGE_TABLE);
+console.log("Plan and transcript tables ready.");
 await db.end();
