@@ -30,3 +30,34 @@ export function startTermOptions(
     ? all.filter((t) => t.started).map((t) => t.label).reverse()
     : all.filter((t) => !t.started).map((t) => t.label);
 }
+
+/** "Spring 2027" → a number that sorts terms in calendar order, or null if it isn't a valid term. */
+export function termOrder(college: TermCalendar, term: string): number | null {
+  const match = term.trim().match(/^([A-Za-z]+) (\d{4})$/);
+  if (!match) return null;
+  const index = college.terms.indexOf(match[1]);
+  if (index === -1) return null;
+  return Number(match[2]) * college.terms.length + index;
+}
+
+/** The `count` terms that come after `term`, in order. */
+export function nextTerms(college: TermCalendar, term: string, count: number): string[] {
+  const start = termOrder(college, term);
+  if (start === null) return [];
+  const n = college.terms.length;
+  return Array.from({ length: count }, (_, i) => {
+    const order = start + i + 1;
+    return `${college.terms[order % n]} ${Math.floor(order / n)}`;
+  });
+}
+
+/** Approximate last day of a term: the day before the next term's start month. */
+export function approxTermEnd(college: TermCalendar, term: string): Date | null {
+  const order = termOrder(college, term);
+  if (order === null) return null;
+  const [next] = nextTerms(college, term, 1);
+  const [name, year] = next.split(" ");
+  const month = college.termStartMonths[name];
+  if (!month) return null;
+  return new Date(Number(year), month - 1, 0);
+}

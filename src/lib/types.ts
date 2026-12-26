@@ -9,6 +9,10 @@ export type Course = {
   online?: boolean;
   /** Letter grade once finished; undefined while in progress or planned. */
   grade?: string;
+  /** In a generated plan: the degree requirement this course fills. */
+  requirement?: string;
+  /** In a generated plan: retaking a course that was failed. */
+  retake?: boolean;
 };
 
 /** One quarter or semester of a student's record or plan. */

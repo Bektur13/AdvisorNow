@@ -30,12 +30,15 @@ export type AuditResult = {
 
 const STATUS_ORDER: Record<CourseStatus, number> = { done: 0, in_progress: 1, planned: 2 };
 
+/** A repeated course counts once: the latest attempt replaces earlier ones. Terms must be in order. */
 function candidatesFrom(terms: Term[]): Candidate[] {
-  const list: Candidate[] = [];
+  const byCode = new Map<string, Candidate>();
   for (const term of terms) {
     for (const c of term.courses) {
       if (term.state === "completed" && !isPassing(c.grade)) continue;
-      list.push({
+      // Keep a passed attempt over a later planned repeat.
+      if (byCode.get(normalizeCode(c.code))?.status === "done") continue;
+      byCode.set(normalizeCode(c.code), {
         code: normalizeCode(c.code),
         displayCode: c.code,
         credits: c.credits,
@@ -44,7 +47,7 @@ function candidatesFrom(terms: Term[]): Candidate[] {
       });
     }
   }
-  return list;
+  return [...byCode.values()];
 }
 
 function sumBy(list: Candidate[], status: CourseStatus) {

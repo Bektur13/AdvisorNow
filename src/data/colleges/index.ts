@@ -5,12 +5,15 @@ import {
   BELLEVUE_MISSING_DATA,
   BELLEVUE_PROGRAMS,
 } from "./bellevue-college";
+import { BELLEVUE_PREREQUISITES } from "./bellevue-prerequisites";
 
 type CollegeData = {
   college: College;
   programs: Program[];
   calendar: CalendarEvent[];
   missingData?: { title: string; detail: string; url: string };
+  /** Simplified course sequences: course code → codes that must be passed first. */
+  prerequisites: Record<string, string[]>;
 };
 
 // Add a college by adding its data file here.
@@ -20,6 +23,7 @@ const REGISTRY: Record<string, CollegeData> = {
     programs: BELLEVUE_PROGRAMS,
     calendar: BELLEVUE_CALENDAR,
     missingData: BELLEVUE_MISSING_DATA,
+    prerequisites: BELLEVUE_PREREQUISITES,
   },
 };
 

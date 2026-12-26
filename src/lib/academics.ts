@@ -1,4 +1,5 @@
 import type { College } from "./college-types";
+import { normalizeCode } from "./courses";
 import type { Alert, ImmigrationInfo, Term, TermStatus } from "./types";
 
 // Simplified rules for the demo. Visa rules must always be confirmed with
@@ -25,10 +26,21 @@ export function earnedCredits(terms: Term[]) {
     .reduce((sum, c) => sum + c.credits, 0);
 }
 
+/** Credits in progress or planned. A course planned again (a backup retake) counts once. */
 export function plannedCredits(terms: Term[]) {
-  return terms
-    .filter((t) => t.state !== "completed")
-    .reduce((sum, t) => sum + termCredits(t), 0);
+  const passed = new Set(
+    terms
+      .filter((t) => t.state === "completed")
+      .flatMap((t) => t.courses)
+      .filter((c) => isPassing(c.grade))
+      .map((c) => normalizeCode(c.code)),
+  );
+  const ahead = new Map<string, number>();
+  for (const c of terms.filter((t) => t.state !== "completed").flatMap((t) => t.courses)) {
+    const code = normalizeCode(c.code);
+    if (!passed.has(code)) ahead.set(code, c.credits);
+  }
+  return [...ahead.values()].reduce((sum, n) => sum + n, 0);
 }
 
 export function gpa(terms: Term[]): number | null {
