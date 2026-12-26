@@ -1,6 +1,8 @@
 import type { BetterAuthOptions } from "better-auth";
 import { APIError } from "better-auth/api";
-import { DEFAULT_COLLEGE_ID, getCollegeData, startTermOptions } from "@/data/colleges";
+import { DEFAULT_COLLEGE_ID, getCollegeData } from "@/data/colleges";
+import { startTermOptions } from "./terms";
+import type { StudentType } from "./types";
 import { db } from "./db";
 
 const STUDENT_TYPES = ["current", "upcoming"];
@@ -50,7 +52,7 @@ export const authOptions = {
           if (!programs.some((p) => p.id === user.programId)) {
             throw new APIError("BAD_REQUEST", { message: "Choose a degree program" });
           }
-          if (!startTermOptions(college).includes(String(user.startTerm))) {
+          if (!startTermOptions(college, user.studentType as StudentType).includes(String(user.startTerm))) {
             throw new APIError("BAD_REQUEST", { message: "Choose a valid start term" });
           }
           return { data: { ...user, collegeEmailPending: !collegeEmail } };

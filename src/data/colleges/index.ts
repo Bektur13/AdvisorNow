@@ -34,15 +34,3 @@ export function findCollegeByEmail(email: string): College | undefined {
   const domain = email.trim().toLowerCase().split("@")[1];
   return COLLEGES.find((c) => c.emailDomains.some((d) => domain === d || domain?.endsWith(`.${d}`)));
 }
-
-/** Terms a student can pick as their start term, e.g. Fall 2024 to Fall 2027. */
-export function startTermOptions(college: College, from = 2024, to = 2027): string[] {
-  const order = college.terms;
-  const list: string[] = [];
-  for (let year = from; year <= to; year++) {
-    for (const name of order) list.push(`${name} ${year}`);
-  }
-  const first = list.indexOf(`Fall ${from}`);
-  const last = list.indexOf(`Fall ${to}`);
-  return list.slice(first === -1 ? 0 : first, last === -1 ? undefined : last + 1);
-}

@@ -22,13 +22,16 @@ const STUDENT_TYPES: { value: StudentType; title: string; text: string; icon: ty
   { value: "upcoming", title: "Upcoming student", text: "I'm admitted or about to start", icon: Sparkles },
 ];
 
+export type StartTermLists = { current: string[]; upcoming: string[] };
+
 type Props = {
   college: { id: string; name: string; emailDomain: string };
   programs: ProgramOption[];
-  startTerms: string[];
+  /** Null while the date-based lists are loading. */
+  startTerms: StartTermLists | null;
 };
 
-export function SignUpForm({ college, programs, startTerms }: Props) {
+export function SignUpForm({ college, programs, startTerms: termLists }: Props) {
   const router = useRouter();
   const [studentType, setStudentType] = useState<StudentType>("current");
   const [name, setName] = useState("");
@@ -43,6 +46,7 @@ export function SignUpForm({ college, programs, startTerms }: Props) {
   const [serverError, setServerError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
+  const startTerms = termLists?.[studentType] ?? [];
   const selectedProgram = programs.find((p) => p.id === programId);
   const domain = email.trim().toLowerCase().split("@")[1] ?? "";
   const isCollegeEmail = domain === college.emailDomain || domain.endsWith(`.${college.emailDomain}`);
@@ -98,7 +102,11 @@ export function SignUpForm({ college, programs, startTerms }: Props) {
         <form onSubmit={handleSubmit} className="space-y-5" noValidate>
           <RadioGroup
             value={studentType}
-            onValueChange={(v) => setStudentType(v as StudentType)}
+            onValueChange={(v) => {
+              setStudentType(v as StudentType);
+              // Past and upcoming terms are different lists, so the old pick no longer applies.
+              setStartTerm("");
+            }}
             className="grid grid-cols-2 gap-3"
             aria-label="Student type"
           >
@@ -174,7 +182,7 @@ export function SignUpForm({ college, programs, startTerms }: Props) {
             </div>
             <div className="space-y-2">
               <Label>{studentType === "current" ? "Started in" : "Starting in"}</Label>
-              <Select value={startTerm} onValueChange={setStartTerm}>
+              <Select value={startTerm} onValueChange={setStartTerm} disabled={!termLists}>
                 <SelectTrigger className="w-full sm:w-36" aria-label="Start term">
                   <SelectValue placeholder="Term" />
                 </SelectTrigger>

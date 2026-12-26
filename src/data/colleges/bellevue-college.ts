@@ -8,6 +8,7 @@ export const BELLEVUE_COLLEGE: College = {
   emailDomains: ["bellevuecollege.edu"],
   termSystem: "quarter",
   terms: ["Winter", "Spring", "Summer", "Fall"],
+  termStartMonths: { Winter: 1, Spring: 4, Summer: 7, Fall: 9 },
   fullTimeCredits: 12,
   international: {
     maxOnlineCoursesTowardFullTime: 1,

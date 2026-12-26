@@ -11,6 +11,8 @@ export type College = {
   termSystem: "quarter" | "semester";
   /** Term names in calendar order, e.g. Winter, Spring, Summer, Fall. */
   terms: string[];
+  /** The month (1-12) each term usually starts, used to tell past terms from upcoming ones. */
+  termStartMonths: Record<string, number>;
   fullTimeCredits: number;
   international: {
     /** Federal rule: at most one online class per term counts toward full-time. */
