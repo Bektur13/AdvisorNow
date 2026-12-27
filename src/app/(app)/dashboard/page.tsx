@@ -5,20 +5,18 @@ import {
   AlertTriangle,
   ArrowRight,
   FileUp,
-  BookOpen,
   CheckCircle2,
   Circle,
   CircleDashed,
   ExternalLink,
-  GraduationCap,
   Info,
   Monitor,
   OctagonAlert,
-  TrendingUp,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { STATUS_STYLES, StatusBadge } from "@/components/status-badge";
+import { DegreeLine } from "@/components/degree-line";
+import { StatusBadge } from "@/components/status-badge";
 import { useStudent } from "@/components/student-context";
 import {
   daysUntil,
@@ -30,13 +28,13 @@ import {
 } from "@/lib/academics";
 import { auditDegree, type RequirementResult } from "@/lib/degree-audit";
 import { graduationSummary } from "@/lib/graduation";
-import type { Alert, AlertLevel, TermStatus } from "@/lib/types";
+import type { Alert, AlertLevel } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const ALERT_STYLES: Record<AlertLevel, { icon: typeof Info; className: string }> = {
-  danger: { icon: OctagonAlert, className: "border-red-200 bg-red-50 text-red-900 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200" },
-  warning: { icon: AlertTriangle, className: "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200" },
-  info: { icon: Info, className: "border-sky-200 bg-sky-50 text-sky-900 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-200" },
+  danger: { icon: OctagonAlert, className: "bg-bad-soft text-bad" },
+  warning: { icon: AlertTriangle, className: "bg-warning-soft text-warning" },
+  info: { icon: Info, className: "bg-line-soft text-line-ink" },
 };
 
 export default function DashboardPage() {
@@ -66,26 +64,42 @@ export default function DashboardPage() {
   alerts.sort((a, b) => order.indexOf(a.level) - order.indexOf(b.level));
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-6 lg:p-8">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
+    <div className="mx-auto max-w-5xl space-y-8 px-6 py-8 lg:px-10 lg:py-10">
+      <header className="space-y-1.5">
+        <h1 className="text-[1.875rem] leading-tight font-semibold tracking-tight">
           Welcome back, {profile.name.split(" ")[0]}
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           {program.name} · {college.name} · Started {profile.startTerm}
         </p>
       </header>
 
+      {terms.length > 0 && (
+        <section aria-labelledby="route" className="rounded-2xl border px-2 pt-5 pb-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4">
+            <h2 id="route" className="text-lg font-semibold tracking-tight">Your route to graduation</h2>
+            <p className="text-sm text-muted-foreground">
+              {grad.onTrack === null
+                ? "Graduation can be checked once your program's requirements are loaded"
+                : grad.expectedTerm
+                  ? `On track for ${grad.expectedTerm}`
+                  : "Your plan doesn't cover all required credits yet"}
+            </p>
+          </div>
+          <DegreeLine terms={evaluated} expectedTerm={grad.expectedTerm} className="mt-2" />
+        </section>
+      )}
+
       {!transcript && (
         <Link
           href="/plan"
-          className="flex items-center gap-4 rounded-lg border border-violet-200 bg-violet-50/70 p-4 transition-colors hover:bg-violet-50 dark:border-violet-500/30 dark:bg-violet-500/10"
+          className="flex items-center gap-4 rounded-lg border border-primary/20 bg-good-soft p-4 transition-colors hover:border-primary/40"
         >
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
             <FileUp className="size-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium">Upload your unofficial transcript</p>
+            <p className="font-semibold">Upload your unofficial transcript</p>
             <p className="text-sm text-muted-foreground">
               Your credits, GPA and progress show up here once your classes and grades are read from your transcript.
             </p>
@@ -95,47 +109,54 @@ export default function DashboardPage() {
       )}
 
       {alerts.length > 0 && (
-        <section className="grid gap-3 md:grid-cols-2" aria-label="Alerts">
-          {alerts.map((a) => {
-            const { icon: Icon, className } = ALERT_STYLES[a.level];
-            return (
-              <div key={a.title} className={cn("flex gap-3 rounded-lg border p-4", className)}>
-                <Icon className="mt-0.5 size-4 shrink-0" />
-                <div className="space-y-1">
-                  <p className="text-sm font-medium">{a.title}</p>
-                  <p className="text-sm opacity-90">{a.detail}</p>
-                </div>
-              </div>
-            );
-          })}
+        <section aria-labelledby="attention" className="space-y-3">
+          <h2 id="attention" className="text-lg font-semibold tracking-tight">
+            {alerts.some((a) => a.level !== "info") ? "Needs your attention" : "Your status"}
+          </h2>
+          <ul className="divide-y rounded-lg border">
+            {alerts.map((a) => {
+              const { icon: Icon, className } = ALERT_STYLES[a.level];
+              return (
+                <li key={a.title} className="flex gap-3.5 px-4 py-3.5">
+                  <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full", className)}>
+                    <Icon className="size-4" />
+                  </span>
+                  <div className="space-y-0.5">
+                    <p className="font-semibold">{a.title}</p>
+                    <p className="text-[0.9375rem] text-muted-foreground">{a.detail}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         </section>
       )}
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Summary">
+      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Summary">
         <StatCard
-          icon={GraduationCap}
+          line="dashboard"
           label="Credits earned"
           value={grad.total ? `${grad.earned} / ${grad.total}` : String(grad.earned)}
           hint={grad.total ? undefined : "Program total not loaded yet"}
         >
           {grad.percent !== null && (
-            <Progress value={grad.percent} className="mt-3" aria-label="Credits earned" />
+            <Progress value={grad.percent} className="mt-2.5 h-1.5 bg-white/70 [&>[data-slot=progress-indicator]]:bg-line" aria-label="Credits earned" />
           )}
         </StatCard>
         <StatCard
-          icon={TrendingUp}
+          line="plan"
           label="Cumulative GPA"
           value={cumulative?.toFixed(2) ?? "N/A"}
           hint={`${program.minGpa.toFixed(1)} required to graduate`}
         />
         <StatCard
-          icon={BookOpen}
+          line="policies"
           label={current ? `${current.term} credits` : `This ${termWord}`}
           value={current ? String(termCredits(current)) : "0"}
           hint={`${profile.international ? "F-1 needs" : "Full-time is"} ${college.fullTimeCredits}+`}
         />
         <StatCard
-          icon={GraduationCap}
+          line="calendar"
           label="Expected graduation"
           value={terms.length === 0 ? "No plan yet" : grad.onTrack === null ? "Not checked" : (grad.expectedTerm ?? "Off track")}
           hint={
@@ -172,8 +193,8 @@ export default function DashboardPage() {
                   {current.courses.map((c) => (
                     <li key={c.code} className="flex items-center justify-between gap-3 py-2.5">
                       <div className="min-w-0">
-                        <p className="text-sm font-medium">{c.code}</p>
-                        <p className="truncate text-xs text-muted-foreground">{c.title}</p>
+                        <p className="font-semibold">{c.code}</p>
+                        <p className="truncate text-sm text-muted-foreground">{c.title}</p>
                       </div>
                       <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
                         {c.online && (
@@ -209,10 +230,10 @@ export default function DashboardPage() {
           <CardContent>
             <ul className="space-y-1">
               {evaluated.map((t) => (
-                <li key={t.term} className="rounded-md px-2 py-2 hover:bg-muted/50">
+                <li key={t.term} className="rounded-md px-2 py-2 transition-colors hover:bg-muted">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium">{t.term}</span>
+                      <span className="font-semibold">{t.term}</span>
                       {t.state !== "completed" && (
                         <span className="text-xs text-muted-foreground capitalize">{t.state}</span>
                       )}
@@ -232,15 +253,14 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      <GraduationTimeline terms={evaluated} expectedTerm={grad.expectedTerm} checked={grad.onTrack !== null} />
     </div>
   );
 }
 
 const REQ_STATUS = {
-  complete: { icon: CheckCircle2, className: "text-emerald-600", label: "Done" },
-  on_track: { icon: CircleDashed, className: "text-sky-600", label: "In plan" },
-  missing: { icon: Circle, className: "text-red-500", label: "Missing" },
+  complete: { icon: CheckCircle2, className: "text-good", label: "Done" },
+  on_track: { icon: CircleDashed, className: "text-planned", label: "In plan" },
+  missing: { icon: Circle, className: "text-bad", label: "Missing" },
 } as const;
 
 function DegreeRequirements({
@@ -285,16 +305,16 @@ function DegreeRequirements({
                           .join(", ")
                       : "Nothing yet"}
                   </p>
-                  {r.issues.length > 0 && <p className="text-xs text-red-600">{r.issues.join(" · ")}</p>}
+                  {r.issues.length > 0 && <p className="text-xs text-bad">{r.issues.join(" · ")}</p>}
                 </div>
               </li>
             );
           })}
           <li className="flex gap-3">
             {diversity.met ? (
-              <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-sky-600" />
+              <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-good" />
             ) : (
-              <Circle className="mt-0.5 size-4 shrink-0 text-red-500" />
+              <Circle className="mt-0.5 size-4 shrink-0 text-bad" />
             )}
             <div className="space-y-0.5">
               <p className="text-sm font-medium">Diversity requirement</p>
@@ -342,86 +362,26 @@ function RequirementsNotLoaded({ name, catalogUrl }: { name: string; catalogUrl?
   );
 }
 
+/** A number on a tile tinted with one of the map's line colours. */
 function StatCard({
-  icon: Icon,
+  line,
   label,
   value,
   hint,
   children,
 }: {
-  icon: typeof Info;
+  line: "dashboard" | "calendar" | "plan" | "policies";
   label: string;
   value: string;
   hint?: string;
   children?: React.ReactNode;
 }) {
   return (
-    <Card className="gap-0 py-4">
-      <CardContent className="px-4">
-        <div className="flex items-center justify-between text-muted-foreground">
-          <span className="text-xs font-medium">{label}</span>
-          <Icon className="size-4" />
-        </div>
-        <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">{value}</p>
-        {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
-        {children}
-      </CardContent>
-    </Card>
-  );
-}
-
-function GraduationTimeline({
-  terms,
-  expectedTerm,
-  checked,
-}: {
-  terms: { term: string; state: string; status: TermStatus }[];
-  expectedTerm: string | null;
-  checked: boolean;
-}) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Road to graduation</CardTitle>
-        <CardDescription>
-          {!checked
-            ? "Your quarters so far. Graduation can be checked once your program's requirements are loaded."
-            : expectedTerm
-              ? `On track to graduate in ${expectedTerm}`
-              : "Your plan doesn't cover all required credits yet"}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ol className="flex items-start overflow-x-auto pb-2">
-          {terms.map((t) => (
-            <li key={t.term} className="flex min-w-16 flex-1 flex-col items-center gap-2 text-center">
-              <div className="flex w-full items-center">
-                <span className="h-px flex-1 bg-border" />
-                <span
-                  className={cn(
-                    "size-3 shrink-0 rounded-full",
-                    STATUS_STYLES[t.status].dot,
-                    t.state === "planned" && "opacity-40",
-                    t.state === "current" && "ring-4 ring-primary/20",
-                  )}
-                />
-                <span className="h-px flex-1 bg-border" />
-              </div>
-              <span className={cn("text-[11px] whitespace-nowrap", t.state === "current" ? "font-semibold" : "text-muted-foreground")}>
-                {t.term}
-              </span>
-            </li>
-          ))}
-          <li className="flex min-w-16 flex-1 flex-col items-center gap-2 text-center">
-            <div className="flex w-full items-center">
-              <span className="h-px flex-1 bg-border" />
-              <GraduationCap className="size-5 shrink-0 text-primary" />
-              <span className="h-px flex-1" />
-            </div>
-            <span className="text-[11px] font-semibold">Graduation</span>
-          </li>
-        </ol>
-      </CardContent>
-    </Card>
+    <div data-line={line} className="rounded-xl bg-line-soft px-5 py-4 text-line-ink">
+      <p className="text-sm font-semibold opacity-85">{label}</p>
+      <p className="mt-1 text-[1.75rem] leading-tight font-bold tracking-tight tabular-nums">{value}</p>
+      {hint && <p className="mt-0.5 text-sm opacity-85">{hint}</p>}
+      {children}
+    </div>
   );
 }

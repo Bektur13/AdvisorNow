@@ -1,9 +1,80 @@
 # AdvisorNow
 
-AI academic advisor for college students: degree planning, the academic calendar,
-international student rules and policy Q&A. Starting with Bellevue College.
+**Your academic advisor, available right now.**
 
-## Setup
+AdvisorNow is an AI academic advisor for college students. It builds a quarter-by-quarter degree plan from a student's unofficial transcript, checks F-1 visa rules every quarter, and answers questions about the student's plan and college with sources. It starts with Bellevue College.
+
+Built for ForgeHacks, AI Education track.
+
+![Dashboard: the route to graduation, items needing attention and the AI advisor](docs/screenshots/dashboard.png)
+
+## The problem
+
+- **Plans go stale.** Fail a class or get dropped over an unpaid balance, and every later quarter moves. Fixing the plan means waiting for another advising appointment.
+- **The rules are scattered.** The catalog, the academic and enrollment calendars, financial aid and international student pages all live in different places.
+- **F-1 students have more at stake.** Too few credits, or one online class too many, can put a student's visa status at risk. CPT and OPT dates depend on the plan.
+
+## What it does
+
+| Page | What the student gets |
+|---|---|
+| **Dashboard** | Their degree drawn as a metro line: finished quarters, failed classes to retake, "You are here", and graduation. Plus what needs attention now, credits, GPA and next quarter's classes. |
+| **Academic Calendar** | Bellevue College's 2026-27 dates plus the student's own visa dates, each linked to its source. |
+| **My Plan** | Upload an unofficial transcript, confirm it, and get a checked plan to graduation. Re-plan with a note such as "I'm failing CS 212". |
+| **Policies** | The rules that apply to *this* student, in plain words with official sources. F-1 students get a personal summary: full-time status, CPT, the OPT window, I-20 and passport dates. Residents see residency, FAFSA/WASFA and financial aid rules. |
+| **AI Advisor** | A chat that knows the student's record and the college's data. It answers only about their studies, college and visa rules. |
+
+It works on laptops and phones; below 1024px the side panels become drawers.
+
+| My Plan | Policies (F-1 student) | Phone |
+|---|---|---|
+| ![My Plan](docs/screenshots/plan.png) | ![Policies](docs/screenshots/policies.png) | ![Phone](docs/screenshots/phone.png) |
+
+## How a plan is made: AI drafts, code checks
+
+1. **Upload.** The student uploads the unofficial transcript PDF or a screenshot from ctcLink. Colleges don't give us their systems, but every student can download this.
+2. **AI reads it** into structured JSON (`src/lib/transcript/extract.ts`). The file is never stored, and names, student IDs and birth dates are ignored.
+3. **Totals are checked.** `checkRecord` (`src/lib/transcript/check.ts`, plain code) compares the courses with the credit and GPA totals printed on the transcript, so a misread grade or a missing course is flagged.
+4. **The student confirms** in an editable table and marks online classes, which the F-1 rules need.
+5. **AI drafts a plan**, quarter by quarter, from their courses, grades, failed classes and degree requirements (`src/lib/plan/generate.ts`).
+6. **Code checks every rule.** `validatePlan` (`src/lib/plan/validate.ts`, no AI) checks:
+   - F-1 full-time and online limits;
+   - no skipped quarters;
+   - failed classes retaken and nothing repeated;
+   - prerequisites in order;
+   - every requirement and the total credits;
+   - the I-20 end date.
+7. **AI fixes problems.** If the check fails, the AI gets the list of problems and fixes the plan, up to 2 times. The student sees the best version and anything that's still wrong.
+8. **The plan is saved** as a new version. The latest plan feeds the dashboard, the sidebar, the policies and the chat.
+
+## Why it can be trusted
+
+- **Stays on topic.** The advisor answers only about the student's plan, courses, college policies, calendar and F-1/CPT/OPT rules. Anything else gets a one-line refusal (`src/lib/advisor/context.ts`).
+- **Grounded and sourced.** Every request includes the college's data and the student's record. Every policy and date links to its official Bellevue College page, with the date it was checked.
+- **Private by default.** Transcript files are never stored, and only the confirmed courses are saved. The API key stays on the server.
+- **Guidance, not legal advice.** Students are told to confirm visa questions with their school's DSO, and each plan lists questions to confirm with an advisor.
+
+## Cost and limits
+
+All AI calls run on the server through the Claude API (model `claude-opus-5-5`). The figures below are measured:
+
+| Action | Cost | Default daily limit (per student / total) |
+|---|---|---|
+| Read a transcript | about $0.03 | 10 / 60 |
+| Generate a plan | about $0.06–0.08 | 5 / 30 |
+| Advisor message | logged per answer | 20 / 100 |
+
+The limits can be changed with environment variables (see `.env.example`). Chat messages are capped at 2,000 characters. Only the last 12 messages are sent, and the college data is prompt-cached.
+
+## Tech stack
+
+- **Next.js 16** (App Router) and **React 19**.
+- **Tailwind CSS v4** and **shadcn/ui** (Radix).
+- **PostgreSQL**, with **Better Auth** for sign-in.
+- **Anthropic SDK** (`@anthropic-ai/sdk`) for transcript reading, plan drafting and the advisor.
+- Tests use Node's test runner through `tsx`.
+
+## Run it locally
 
 Requires Node 22+ and PostgreSQL.
 
@@ -12,12 +83,12 @@ Requires Node 22+ and PostgreSQL.
 brew services start postgresql@15
 createdb advisornow
 
-# 2. Environment: copy the example and add a secret
+# 2. Environment
 cp .env.example .env.local
 openssl rand -base64 32   # paste into BETTER_AUTH_SECRET
-# For the AI advisor, also set ANTHROPIC_API_KEY (Claude Console > API keys)
+# Set ANTHROPIC_API_KEY for the AI features (Claude Console > API keys)
 
-# 3. Install and create the database tables
+# 3. Install and create the tables
 npm install
 npm run db:migrate
 
@@ -25,107 +96,58 @@ npm run db:migrate
 npm run dev
 ```
 
-Open http://localhost:3000 and create an account with a `@bellevuecollege.edu`
-email (or tick "I haven't received my college email yet").
+Open http://localhost:3000 and create an account. Use a `@bellevuecollege.edu` email, or tick "I haven't received my college email yet". On My Plan, **Try a sample transcript** loads demo data, so you don't need a real transcript.
 
-## AI advisor
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm test` | Rules tests: plan checker, transcript checker, F-1 status (38 tests) |
+| `npm run lint` | ESLint |
+| `npm run build` | Production build |
+| `npm run db:migrate` | Create or update the database tables |
 
-The chat on the right calls Claude from the server (`src/app/api/advisor/route.ts`),
-so the API key never reaches the browser.
+## Project layout
 
-- **Scope:** it answers only about the student's plan, courses, requirements,
-  the college's policies and calendar, and F-1 / CPT / OPT rules. Anything else
-  gets a one-line refusal. The rules and the context it sees are in
-  `src/lib/advisor/context.ts`.
-- **Grounding:** each request includes the college's data and the signed-in
-  student's record, so answers are about this student.
-- **Cost controls:** signed-in students only; 20 messages per student per day
-  and 100 in total per day (change with `ADVISOR_DAILY_LIMIT_PER_STUDENT` and
-  `ADVISOR_DAILY_LIMIT_TOTAL`); 2,000-character messages; only the last 12
-  messages are sent; the college data is prompt-cached. The server log prints
-  the tokens and estimated cost of every answer.
+```
+src/
+  app/
+    (auth)/            sign in and sign up
+    (app)/             dashboard, calendar, plan, policies
+    api/advisor        AI advisor chat
+    api/transcript     read and save a transcript
+    api/plan           generate and check a plan
+  components/          app shell, sidebar, chat panel, degree line, plan, policies
+  lib/
+    plan/              plan drafting (AI) and validation (code)
+    transcript/        transcript reading (AI) and checking (code)
+    advisor/           advisor scope, context and usage limits
+    f1-status.ts       F-1 full-time, CPT and OPT summary
+    degree-audit.ts    matches courses to requirements
+  data/colleges/       Bellevue College calendar, catalog, policies, prerequisites
+```
 
-## My Plan (Claude-generated degree plans)
+## Adding a college
 
-### Step 1: the student's courses come from their unofficial transcript
+Every college is described in one standard format (`src/lib/college-types.ts`), and the app only reads that format. Adding a college means adding data files, not changing code.
 
-Colleges don't give us access to their systems, so students upload the
-unofficial transcript PDF (or a screenshot) from ctcLink:
+- `bellevue-college.ts`: the quarter system, the 2026-27 calendar, and detailed degree requirements in `DETAILED`.
+- `bellevue-catalog.ts`: all 127 programs from the 2026-27 catalog.
+- `bellevue-policies.ts`: policies in plain words. Each lists who it applies to, its sources and when it was checked.
+- `bellevue-prerequisites.ts`: a simplified prerequisite list.
+- `index.ts`: the registry of supported colleges.
 
-1. `POST /api/transcript/read`: Claude reads the file into JSON
-   (`src/lib/transcript/extract.ts`). The file is never stored; names, IDs and
-   birth dates are ignored.
-2. `checkRecord` (`src/lib/transcript/check.ts`, pure code) cleans it up and
-   compares the courses with the credit and GPA totals printed on the
-   transcript, so a misread grade or missing course is flagged.
-3. The student reviews an editable table, fixes anything, marks online
-   classes (needed for F-1 rules), and saves (`POST /api/transcript`).
-   Only the confirmed courses are stored, in `student_transcripts`.
-4. Saving starts plan generation right away.
+A program gets a full degree check once its detailed requirements are added. Until then the dashboard links to its catalog page.
 
-Until a transcript is saved, My Plan shows the upload screen and the
-dashboard shows an upload banner. "Try a sample transcript" loads demo data,
-and upcoming students can start without a transcript. Reading costs about
-$0.03 (measured); limits are 10 per student and 60 in total per day.
+## Design
 
-### Step 2: the plan
+Metro Map: the degree is a route, and every page is a colored line in Bellevue College's palette. See `DESIGN.md` for the full design system and `PRODUCT.md` for the product brief.
 
-**Generate my plan** / **Re-plan** on the My Plan page (`src/app/api/plan/route.ts`):
+## Roadmap
 
-1. Claude drafts a quarter-by-quarter plan as structured JSON
-   (`src/lib/plan/generate.ts`), from the student's courses, grades, failed
-   classes, credits and degree requirements. Re-plan accepts a short note such as
-   "I'm failing CS 212".
-2. `validatePlan` (`src/lib/plan/validate.ts`, pure code, no AI) checks it:
-   F-1 full-time and online limits, no skipped quarters, failed classes
-   retaken, nothing repeated, prerequisites in order, every degree requirement
-   and the total credits, and the I-20 end date.
-3. If the check finds errors, Claude gets the list and fixes the plan (up to
-   2 times). The student sees the best version and any remaining problems.
-4. Each plan is saved as a new version in `academic_plans`. The latest one
-   replaces the planned quarters everywhere: dashboard, sidebar and AI chat.
+- **Advisor review:** advisors approve a student's plan in minutes.
+- **Every program in full,** plus registration and add/drop deadlines.
+- **More colleges,** starting with other Washington community colleges.
 
-Cost: about $0.06–0.08 per plan (measured). Limits: 5 plans per student and
-30 in total per day (`PLAN_DAILY_LIMIT_PER_STUDENT`, `PLAN_DAILY_LIMIT_TOTAL`).
-Prerequisites are a simplified list in
-`src/data/colleges/bellevue-prerequisites.ts`. Run the checker's tests with
-`npm test`.
+---
 
-## Policies
-
-`src/data/colleges/bellevue-policies.ts` holds Bellevue College policies in
-plain words. Each one says who it applies to (F-1 students, residents, or
-everyone), lists its official sources, and records when they were checked.
-Students see the ones for them first, with search and topic filters.
-
-- **F-1 students** also get a personal summary (`src/lib/f1-status.ts`, pure
-  code with tests): whether this quarter meets full-time rules (12 credits,
-  7 in person or hybrid, 1 online class), whether CPT is possible for their
-  program (paused since Fall 2026 for elective internships), and their OPT
-  filing window and key dates, from their plan or I-20 end date.
-- **Residents** see residency for tuition, FAFSA/WASFA and the Washington
-  College Grant, and Satisfactory Academic Progress for keeping aid.
-- **Everyone** sees academic standing, course repeats and refunds.
-- The AI advisor gets the same policies and the F-1 summary, so chat answers
-  match the page. "Ask the advisor" buttons send a question to the chat.
-
-When a policy changes, edit its entry and update `checked`.
-
-## How college data works
-
-Every college is described in one standard format (`src/lib/college-types.ts`).
-The app only reads that format, so adding a college means adding a data file,
-not changing code.
-
-- `src/data/colleges/bellevue-college.ts`: Bellevue College's quarter system,
-  2026-27 academic calendar and the AA-DTA degree requirements, each with a link
-  to its official source.
-- `src/data/colleges/bellevue-catalog.ts`: all 127 programs from the 2026-27
-  catalog's Programs of Study page, grouped by type. Students can pick any of
-  them. A program gets a full degree check once its detailed requirements are
-  added to `DETAILED` in `bellevue-college.ts`; until then the dashboard links
-  to its catalog page.
-- `src/data/colleges/index.ts`: the registry of supported colleges.
-- `src/lib/degree-audit.ts`: matches a student's courses to a program's requirements.
-- `src/data/sample-student.ts`: a sample student record, used until transcript
-  upload is built.
+AdvisorNow gives guidance, not legal advice. Always confirm visa questions with your school's DSO.

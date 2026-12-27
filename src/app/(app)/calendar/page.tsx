@@ -15,12 +15,12 @@ type Event = Omit<CalendarEvent, "type" | "source"> & {
 };
 
 const TYPE_STYLES: Record<Event["type"], { label: string; dot: string }> = {
-  term_start: { label: "Quarter starts", dot: "bg-emerald-500" },
-  term_end: { label: "Quarter ends", dot: "bg-slate-400" },
-  finals: { label: "Finals", dot: "bg-violet-500" },
-  holiday: { label: "Holiday", dot: "bg-amber-500" },
-  campus: { label: "Campus", dot: "bg-sky-500" },
-  deadline: { label: "Deadline", dot: "bg-red-500" },
+  term_start: { label: "Quarter starts", dot: "bg-green" },
+  term_end: { label: "Quarter ends", dot: "bg-[var(--bc-silver)]" },
+  finals: { label: "Finals", dot: "bg-sky" },
+  holiday: { label: "Holiday", dot: "bg-warning-mark" },
+  campus: { label: "Campus", dot: "bg-cyan" },
+  deadline: { label: "Deadline", dot: "bg-bad-mark" },
   immigration: { label: "Your visa dates", dot: "bg-rose-500" },
 };
 
@@ -53,10 +53,10 @@ export default function CalendarPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 p-6 lg:p-8">
+    <div className="mx-auto max-w-3xl space-y-8 px-6 py-8 lg:px-10 lg:py-10">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Academic Calendar</h1>
+          <h1 className="text-[1.875rem] leading-tight font-semibold tracking-tight">Academic Calendar</h1>
           <p className="text-sm text-muted-foreground">
             {college.name} 2026-27, plus your own visa dates
           </p>
@@ -67,13 +67,13 @@ export default function CalendarPage() {
       </header>
 
       {missingData && (
-        <div className="flex gap-3 rounded-lg border border-sky-200 bg-sky-50 p-4 text-sky-900 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-200">
-          <Info className="mt-0.5 size-4 shrink-0" />
+        <div className="flex gap-3 rounded-lg border bg-muted/60 p-4">
+          <Info className="mt-0.5 size-4 shrink-0 text-primary" />
           <div className="space-y-1 text-sm">
-            <p className="font-medium">{missingData.title}</p>
-            <p className="opacity-90">
+            <p className="font-semibold">{missingData.title}</p>
+            <p className="text-muted-foreground">
               {missingData.detail}{" "}
-              <a href={missingData.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+              <a href={missingData.url} target="_blank" rel="noreferrer" className="font-medium text-primary underline underline-offset-4">
                 Open the enrollment calendar
               </a>
             </p>
@@ -96,16 +96,16 @@ export default function CalendarPage() {
         {[...byMonth.entries()].map(([month, list]) => (
           <section key={month} className="space-y-2">
             <h2 className="text-sm font-semibold text-muted-foreground">{month}</h2>
-            <ul className="divide-y rounded-lg border bg-background">
+            <ul className="divide-y rounded-xl border bg-background">
               {list.map((e) => {
                 const days = daysUntil(e.date, today);
                 return (
                   <li key={`${e.date}-${e.title}`} className={cn("flex items-start gap-4 p-3", days < 0 && "opacity-60")}>
-                    <div className="w-14 shrink-0 text-center">
-                      <p className="text-xs text-muted-foreground uppercase">
+                    <div className="w-14 shrink-0 rounded-lg bg-line-soft py-1 text-center text-line-ink">
+                      <p className="text-xs font-semibold uppercase opacity-80">
                         {parseDate(e.date).toLocaleDateString("en-US", { weekday: "short" })}
                       </p>
-                      <p className="text-lg font-semibold tabular-nums leading-tight">{parseDate(e.date).getDate()}</p>
+                      <p className="text-lg font-bold tabular-nums leading-tight">{parseDate(e.date).getDate()}</p>
                     </div>
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <p className="flex items-center gap-2 text-sm font-medium">

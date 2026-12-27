@@ -34,7 +34,7 @@ export function PlanScreen() {
       <div className="mx-auto max-w-5xl p-6 lg:p-8">
         <Card className="items-center py-16 text-center">
           <CardContent className="flex flex-col items-center gap-3">
-            <Loader2 className="size-8 animate-spin text-violet-600" />
+            <Loader2 className="size-8 animate-spin text-primary" />
             <p className="font-medium">{generator.progress ?? "Loading your courses…"}</p>
           </CardContent>
         </Card>

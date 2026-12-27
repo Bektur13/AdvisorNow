@@ -69,14 +69,14 @@ export function RecordEditor({ terms, onChange }: { terms: EditTerm[]; onChange:
                     key={c.key}
                     className={cn(
                       "grid grid-cols-[6.5rem_minmax(0,1fr)_4rem_7.5rem_4rem_2rem] items-center gap-2 px-4 py-2",
-                      isFailing(c.grade) && "bg-red-50/70 dark:bg-red-500/10",
+                      isFailing(c.grade) && "bg-bad-soft/60",
                     )}
                   >
                     <Input
                       aria-label="Course code"
                       value={c.code}
                       onChange={(e) => update(ti, c.key, { code: e.target.value.toUpperCase() })}
-                      className="h-8 font-mono text-xs"
+                      className="h-8 text-sm font-semibold"
                       placeholder="ENGL& 101"
                     />
                     <Input

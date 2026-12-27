@@ -6,9 +6,29 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-good-mark: var(--good-mark);
+  --color-bad-mark: var(--bad-mark);
+  --color-line: var(--line);
+  --color-line-ink: var(--line-ink);
+  --color-line-soft: var(--line-soft);
+  --color-panel: var(--panel);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-cyan: var(--cyan);
+  --color-gold: var(--gold);
+  --color-green: var(--green);
+  --color-sky: var(--sky);
+  --color-night: var(--night);
+  --color-warning: var(--warning);
+  --color-warning-mark: var(--warning-mark);
+  --color-warning-soft: var(--warning-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-planned: var(--planned);
+  --color-planned-soft: var(--planned-soft);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -49,72 +69,130 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* Metro map in Bellevue College colours. Each page is a "line" with one
+     leading colour from BC's secondary palette (see [data-line] below);
+     Brutus Blue stays the action colour, Maple Red and Day Lily Orange only
+     mean problems and warnings. */
+  --bc-blue: #003d79;
+  --bc-silver: #a7a9ac;
+  --night: #162f57;
+  --cyan: #00aeef;
+  --gold: #f2c01e;
+  --green: #aab720;
+  --sky: #5b9be6;
+
+  --background: #ffffff;
+  --foreground: #14203a;
+  --card: #ffffff;
+  --card-foreground: #14203a;
+  --popover: #ffffff;
+  --popover-foreground: #14203a;
+  --primary: var(--bc-blue);
+  --primary-foreground: #ffffff;
+  --secondary: #eef2f8;
+  --secondary-foreground: #14203a;
+  --muted: #f2f5fa;
+  --muted-foreground: #5a6478;
+  --accent: #eaf0f9;
+  --accent-foreground: #14203a;
+  --destructive: #c4122f;
+  --border: #e2e7ef;
+  --input: #d3dae5;
+  --ring: #3d8fd6;
+
+  /* Status. good = Rain Garden Green (dark text on a light tint, per BC's
+     rule against green text on light grounds); warning = Day Lily Orange;
+     bad = Fall Maple Red. "-mark" is for dots, lines and icons. */
+  --good: #4f5a06;
+  --good-mark: #aab720;
+  --good-soft: #f2f6d6;
+  --warning: #a8480a;
+  --warning-mark: #e36f1e;
+  --warning-soft: #fdf0e4;
+  --bad: #b3102b;
+  --bad-mark: #c4122f;
+  --bad-soft: #fcebee;
+  --planned: #5b84b8;
+  --planned-soft: #eef4fb;
+
+  /* The page's line colour; Dashboard (cyan) is the default. */
+  --line: var(--cyan);
+  --line-ink: #00577a;
+  --line-soft: #e2f6fd;
+
+  /* The light layer behind the account card and chat. */
+  --panel: #f5f7fb;
+
+  --chart-1: var(--cyan);
+  --chart-2: var(--green);
+  --chart-3: var(--gold);
+  --chart-4: var(--sky);
+  --chart-5: #e36f1e;
+  --radius: 0.75rem;
+  --sidebar: var(--night);
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: var(--cyan);
+  --sidebar-primary-foreground: var(--night);
+  --sidebar-accent: rgb(255 255 255 / 0.09);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-muted: #b9c7dd;
+  --sidebar-border: rgb(255 255 255 / 0.1);
+  --sidebar-ring: var(--cyan);
 }
 
+[data-line="dashboard"] { --line: var(--cyan); --line-ink: #00577a; --line-soft: #e2f6fd; }
+[data-line="calendar"] { --line: var(--gold); --line-ink: #765600; --line-soft: #fdf4d4; }
+[data-line="plan"] { --line: var(--green); --line-ink: #4f5a06; --line-soft: #f2f6d6; }
+[data-line="policies"] { --line: var(--sky); --line-ink: var(--bc-blue); --line-soft: #e8f0fb; }
+
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #10161f;
+  --foreground: #e8ecf1;
+  --card: #161e29;
+  --card-foreground: #e8ecf1;
+  --popover: #161e29;
+  --popover-foreground: #e8ecf1;
+  --primary: #8fb3e0;
+  --primary-foreground: #0b1a2e;
+  --secondary: #1f2935;
+  --secondary-foreground: #e8ecf1;
+  --muted: #1f2935;
+  --muted-foreground: #9aa5b3;
+  --accent: #223042;
+  --accent-foreground: #e8ecf1;
+  --destructive: #f06a7e;
+  --border: #ffffff1a;
+  --input: #ffffff26;
+  --ring: #8fb3e0;
+  --good: #c9d66a;
+  --good-mark: #aab720;
+  --good-soft: #aab7201f;
+  --bad-mark: #f06a7e;
+  --line: #00aeef;
+  --line-ink: #7fd6f7;
+  --line-soft: #00aeef1f;
+  --panel: #131a24;
+  --sidebar-muted: #9aa5b3;
+  --warning: #f3a467;
+  --warning-mark: #f3a467;
+  --warning-soft: #e36f1e1f;
+  --bad: #f06a7e;
+  --bad-soft: #c4122f26;
+  --planned: #7d9ccc;
+  --planned-soft: #7d9ccc1a;
+  --chart-1: #8fb3e0;
+  --chart-2: #6b8fbf;
+  --chart-3: #a7a9ac;
+  --chart-4: #f3a467;
+  --chart-5: #c9d6e6;
+  --sidebar: #131a24;
+  --sidebar-foreground: #e8ecf1;
+  --sidebar-primary: #8fb3e0;
+  --sidebar-primary-foreground: #0b1a2e;
+  --sidebar-accent: #1f2935;
+  --sidebar-accent-foreground: #e8ecf1;
+  --sidebar-border: #ffffff1a;
+  --sidebar-ring: #8fb3e0;
 }
 
 @layer base {
@@ -129,5 +207,42 @@
   }
   html {
     @apply font-sans;
+    font-variant-numeric: tabular-nums;
   }
+  ::selection {
+    background: color-mix(in srgb, var(--bc-blue) 18%, transparent);
+  }
+  :focus-visible {
+    outline-offset: 2px;
+  }
+}
+
+/* Motion: one signature moment (the degree line drawing in) plus short
+   state changes. Everything is off for people who ask for reduced motion. */
+@keyframes line-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes station-in {
+  from { opacity: 0; transform: scale(0.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes station-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--bc-blue) 35%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 12px transparent; }
+}
+@keyframes path-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .animate-line-draw { animation: line-draw 900ms cubic-bezier(0.16, 1, 0.3, 1) both; transform-origin: left center; }
+  .animate-station-in { animation: station-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .animate-station-pulse { animation: station-pulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+  .animate-path-draw { stroke-dasharray: 1; animation: path-draw 1400ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .animate-rise-in { animation: rise-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 }

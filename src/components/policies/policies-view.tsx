@@ -27,10 +27,10 @@ import { f1Overview, iso, type F1Card, type Tone } from "@/lib/f1-status";
 import { cn } from "@/lib/utils";
 
 const TONES: Record<Tone, { icon: typeof Info; ring: string; text: string }> = {
-  good: { icon: CircleCheck, ring: "border-emerald-200 dark:border-emerald-500/30", text: "text-emerald-700 dark:text-emerald-400" },
-  warning: { icon: CircleAlert, ring: "border-amber-200 dark:border-amber-500/30", text: "text-amber-800 dark:text-amber-400" },
-  bad: { icon: CircleX, ring: "border-red-200 dark:border-red-500/30", text: "text-red-700 dark:text-red-400" },
-  info: { icon: Info, ring: "", text: "text-sky-700 dark:text-sky-400" },
+  good: { icon: CircleCheck, ring: "border-good/25", text: "text-good" },
+  warning: { icon: CircleAlert, ring: "border-warning-mark/35", text: "text-warning" },
+  bad: { icon: CircleX, ring: "border-bad/30", text: "text-bad" },
+  info: { icon: Info, ring: "", text: "text-line-ink" },
 };
 
 const AUDIENCE_LABEL: Record<PolicyTopic["audience"], string> = {
@@ -59,10 +59,10 @@ export function PoliciesView() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-6 lg:p-8">
+    <div className="mx-auto max-w-5xl space-y-8 px-6 py-8 lg:px-10 lg:py-10">
       <header className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">Policies</h1>
+          <h1 className="text-[1.875rem] leading-tight font-semibold tracking-tight">Policies</h1>
           <Badge variant="secondary">{international ? "F-1 international student" : "Resident / domestic student"}</Badge>
         </div>
         <p className="text-sm text-muted-foreground">
@@ -159,7 +159,7 @@ function F1Section() {
                   <span
                     className={cn(
                       "absolute top-1.5 -left-[25px] size-2.5 rounded-full ring-4 ring-card",
-                      t.tone === "bad" ? "bg-red-500" : t.tone === "warning" ? "bg-amber-500" : "bg-sky-500",
+                      t.tone === "bad" ? "bg-bad-mark" : t.tone === "warning" ? "bg-warning-mark" : "bg-line",
                     )}
                   />
                   <div className="flex flex-wrap items-baseline gap-x-3">
@@ -247,7 +247,7 @@ function PolicyItem({ topic }: { topic: PolicyTopic }) {
         <div className="space-y-1 pr-2 text-left">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-medium">{topic.title}</span>
-            <Badge variant="outline" className="h-5 px-1.5 text-[11px] font-normal">
+            <Badge variant="outline" className="h-5 px-1.5 text-xs font-normal">
               {AUDIENCE_LABEL[topic.audience]}
             </Badge>
           </div>
@@ -262,7 +262,7 @@ function PolicyItem({ topic }: { topic: PolicyTopic }) {
         </ul>
         {topic.steps && (
           <div className="rounded-lg border bg-muted/30 p-3">
-            <p className="mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">How to do it</p>
+            <p className="mb-2 text-sm font-semibold">How to do it</p>
             <ol className="list-decimal space-y-1.5 pl-5 text-sm">
               {topic.steps.map((st) => (
                 <li key={st}>{st}</li>

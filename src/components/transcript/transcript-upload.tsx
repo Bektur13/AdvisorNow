@@ -9,7 +9,8 @@ import {
   Loader2,
   OctagonAlert,
   ShieldCheck,
-  Sparkles,
+  FileText,
+  Route,
   UserPlus,
 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -92,10 +93,10 @@ export function TranscriptUpload({ onSaved, onCancel }: { onSaved: () => void; o
     });
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-6 lg:p-8">
+    <div className="mx-auto max-w-5xl space-y-8 px-6 py-8 lg:px-10 lg:py-10">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">My Plan</h1>
+          <h1 className="text-[1.875rem] leading-tight font-semibold tracking-tight">My Plan</h1>
           <p className="text-sm text-muted-foreground">
             {step.name === "review" ? "Step 2 of 2: check your courses" : "Step 1 of 2: add your courses"}
           </p>
@@ -159,7 +160,7 @@ function ChooseFile({
       <Card
         className={cn(
           "items-center justify-center border-2 border-dashed py-14 text-center transition-colors",
-          dragging && "border-violet-400 bg-violet-50/60 dark:bg-violet-500/10",
+          dragging && "border-primary bg-good-soft",
         )}
         onDragOver={(e) => {
           e.preventDefault();
@@ -174,7 +175,7 @@ function ChooseFile({
         }}
       >
         <CardContent className="flex max-w-md flex-col items-center gap-3">
-          <div className="flex size-12 items-center justify-center rounded-full bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">
+          <div className="flex size-12 items-center justify-center rounded-full bg-good-soft text-primary">
             <FileUp className="size-6" />
           </div>
           <h2 className="text-lg font-semibold">Upload your unofficial transcript</h2>
@@ -201,7 +202,7 @@ function ChooseFile({
           <p className="text-xs text-muted-foreground">PDF or a screenshot (PNG, JPG), up to 10 MB. Or drop it here.</p>
           <div className="mt-2 flex flex-wrap justify-center gap-2">
             <Button variant="ghost" size="sm" onClick={onSample}>
-              <Sparkles />
+              <FileText />
               Try a sample transcript
             </Button>
             {onNoTranscript && (
@@ -232,7 +233,7 @@ function ChooseFile({
         <Card className="gap-3">
           <CardHeader>
             <CardTitle className="flex items-center gap-1.5 text-sm">
-              <ShieldCheck className="size-4 text-emerald-600" />
+              <ShieldCheck className="size-4 text-primary" />
               Your privacy
             </CardTitle>
           </CardHeader>
@@ -250,7 +251,7 @@ function Busy({ title, detail }: { title: string; detail: string }) {
   return (
     <Card aria-live="polite" className="items-center py-16 text-center">
       <CardContent className="flex flex-col items-center gap-3">
-        <Loader2 className="size-8 animate-spin text-violet-600" />
+        <Loader2 className="size-8 animate-spin text-primary" />
         <p className="font-medium">{title}</p>
         <p className="text-sm text-muted-foreground">{detail}</p>
       </CardContent>
@@ -293,7 +294,7 @@ function Review({
         </CardHeader>
         <CardContent className="space-y-2">
           {matches && (
-            <p className="flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-400">
+            <p className="flex items-center gap-2 text-sm text-good">
               <CheckCircle2 className="size-4" />
               Credits and GPA match the totals on your transcript.
             </p>
@@ -303,7 +304,7 @@ function Review({
               key={i.message}
               className={cn(
                 "flex items-start gap-2 text-sm",
-                i.level === "error" ? "text-red-700 dark:text-red-400" : "text-amber-800 dark:text-amber-400",
+                i.level === "error" ? "text-bad" : "text-warning",
               )}
             >
               {i.level === "error" ? <OctagonAlert className="mt-0.5 size-4 shrink-0" /> : <AlertTriangle className="mt-0.5 size-4 shrink-0" />}
@@ -321,7 +322,7 @@ function Review({
 
       <div className="sticky bottom-0 -mx-6 flex flex-wrap items-center justify-end gap-2 border-t bg-background/90 px-6 py-3 backdrop-blur lg:-mx-8 lg:px-8">
         {errors.length > 0 && (
-          <span className="mr-auto text-sm text-red-700 dark:text-red-400">
+          <span className="mr-auto text-sm text-bad">
             Fix {errors.length} problem{errors.length === 1 ? "" : "s"} to continue
           </span>
         )}
@@ -329,7 +330,7 @@ function Review({
           Use a different file
         </Button>
         <Button onClick={onSave} disabled={errors.length > 0 || courseCount === 0}>
-          <Sparkles />
+          <Route />
           Save and make my plan
         </Button>
       </div>

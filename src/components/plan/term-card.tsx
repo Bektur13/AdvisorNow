@@ -1,4 +1,4 @@
-import { CalendarCheck, CircleDot, Monitor, RotateCcw, Sparkles } from "lucide-react";
+import { CalendarCheck, CalendarClock, CircleDot, Monitor, RotateCcw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/status-badge";
@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils";
 
 const STATE: Record<Term["state"], { label: string; icon: typeof CircleDot; className: string }> = {
   completed: { label: "Completed", icon: CalendarCheck, className: "text-muted-foreground" },
-  current: { label: "In progress", icon: CircleDot, className: "text-sky-700 dark:text-sky-400" },
-  planned: { label: "Planned", icon: Sparkles, className: "text-violet-700 dark:text-violet-400" },
+  current: { label: "In progress", icon: CircleDot, className: "text-primary" },
+  planned: { label: "Planned", icon: CalendarClock, className: "text-planned" },
 };
 
 export type TermView = Term & {
@@ -36,13 +36,13 @@ export function TermCard({ term, requirementOf }: { term: TermView; requirementO
     <Card
       className={cn(
         "gap-0 py-0",
-        term.state === "current" && "ring-2 ring-sky-500/30",
+        term.state === "current" && "border-primary/40 ring-3 ring-primary/10",
         term.state === "planned" && "border-dashed",
       )}
     >
       <CardHeader className="flex flex-row items-start justify-between gap-3 border-b px-4 py-3 [.border-b]:pb-3">
         <div className="space-y-1">
-          <CardTitle className="text-base">{term.term}</CardTitle>
+          <CardTitle className="text-[1.0625rem] font-semibold">{term.term}</CardTitle>
           <p className={cn("flex items-center gap-1 text-xs font-medium", state.className)}>
             <StateIcon className="size-3.5" />
             {term.state === "planned" && term.generated ? "Planned for you" : state.label}
@@ -69,7 +69,7 @@ export function TermCard({ term, requirementOf }: { term: TermView; requirementO
               key={p.message}
               className={cn(
                 "text-xs font-medium",
-                p.level === "error" ? "text-red-700 dark:text-red-400" : "text-amber-800 dark:text-amber-400",
+                p.level === "error" ? "text-bad" : "text-warning",
               )}
             >
               {p.message}
@@ -85,11 +85,11 @@ export function TermCard({ term, requirementOf }: { term: TermView; requirementO
 function CourseRow({ course, requirement }: { course: Course; requirement: string | null }) {
   const failed = isFailing(course.grade) || course.grade === "W";
   return (
-    <li className={cn("flex items-start gap-3 px-4 py-2.5", failed && "bg-red-50/70 dark:bg-red-500/10")}>
+    <li className={cn("flex items-start gap-3 px-4 py-2.5", failed && "bg-bad-soft/60")}>
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex items-baseline gap-2">
-          <span className="shrink-0 font-mono text-xs font-semibold">{course.code}</span>
-          <span className={cn("truncate text-sm", failed && "text-muted-foreground line-through decoration-red-400/70")} title={course.title}>
+          <span className="shrink-0 text-sm font-semibold">{course.code}</span>
+          <span className={cn("truncate text-sm", failed && "text-muted-foreground line-through decoration-bad/50")} title={course.title}>
             {course.title}
           </span>
         </div>
@@ -106,7 +106,7 @@ function CourseRow({ course, requirement }: { course: Course; requirement: strin
             </Badge>
           )}
           {course.retake && (
-            <Badge variant="outline" className="h-5 gap-1 border-amber-300 px-1.5 text-[11px] font-normal text-amber-800 dark:border-amber-500/40 dark:text-amber-400">
+            <Badge variant="outline" className="h-5 gap-1 border-warning-mark/40 px-1.5 text-[11px] font-medium text-warning">
               <RotateCcw className="size-3" />
               Retake
             </Badge>
@@ -125,10 +125,10 @@ function GradePill({ grade }: { grade: string }) {
   const letter = grade[0];
   const className =
     letter === "A" || letter === "B" || grade === "P" || grade === "S"
-      ? "bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-400"
+      ? "bg-good-soft text-good ring-good/15"
       : letter === "C" || grade === "W" || grade === "I" || grade === "N"
-        ? "bg-amber-50 text-amber-800 ring-amber-600/25 dark:bg-amber-500/10 dark:text-amber-400"
-        : "bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-500/10 dark:text-red-400";
+        ? "bg-warning-soft text-warning ring-warning-mark/25"
+        : "bg-bad-soft text-bad ring-bad/15";
   return (
     <span className={cn("rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums ring-1 ring-inset", className)}>
       {isFailing(grade) ? `${grade} · Failed` : grade === "W" ? "W · Withdrew" : grade}

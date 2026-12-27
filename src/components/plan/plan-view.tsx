@@ -6,12 +6,12 @@ import {
   CheckCircle2,
   ExternalLink,
   FileText,
-  GraduationCap,
   Loader2,
   MessageSquareQuote,
   OctagonAlert,
   RefreshCw,
-  Sparkles,
+  ListChecks,
+  Route,
 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import { DegreeLine } from "@/components/degree-line";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useStudent } from "@/components/student-context";
@@ -78,10 +79,10 @@ export function PlanView({
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-6 lg:p-8">
+    <div className="mx-auto max-w-5xl space-y-8 px-6 py-8 lg:px-10 lg:py-10">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">My Plan</h1>
+          <h1 className="text-[1.875rem] leading-tight font-semibold tracking-tight">My Plan</h1>
           <p className="text-sm text-muted-foreground">
             {program.name} · Catalog {program.catalogYear}
             {transcript && (
@@ -103,7 +104,7 @@ export function PlanView({
             {transcript?.source === "upload" ? "New transcript" : "Upload transcript"}
           </Button>
           <Button onClick={() => (plan ? setOpen(true) : generate(""))} disabled={generating}>
-            {generating ? <Loader2 className="animate-spin" /> : plan ? <RefreshCw /> : <Sparkles />}
+            {generating ? <Loader2 className="animate-spin" /> : plan ? <RefreshCw /> : <Route />}
             {generating ? "Working…" : plan ? "Re-plan" : "Generate my plan"}
           </Button>
         </div>
@@ -117,10 +118,9 @@ export function PlanView({
         </Alert>
       )}
 
-      <section className="grid gap-4 sm:grid-cols-3" aria-label="Plan summary">
+      <section className="grid gap-3 sm:grid-cols-3" aria-label="Plan summary">
         <CreditsCard earned={grad.earned} planned={grad.planned} total={grad.total} />
         <Stat
-          icon={GraduationCap}
           label="Expected graduation"
           value={grad.onTrack === null ? (lastTerm ?? "—") : grad.onTrack ? (grad.expectedTerm ?? "—") : "Off track"}
           hint={grad.onTrack === null ? "Requirements not loaded" : grad.onTrack ? "If every planned class passes" : `${grad.missing} credits not planned`}
@@ -140,6 +140,12 @@ export function PlanView({
         />
       ) : (
         <EmptyState onGenerate={() => generate("")} />
+      )}
+
+      {views.length > 0 && (
+        <section aria-label="Your route" className="rounded-2xl border px-2 pt-2 pb-3">
+          <DegreeLine terms={views} expectedTerm={grad.onTrack ? grad.expectedTerm : null} />
+        </section>
       )}
 
       <Tabs defaultValue="upcoming" className="gap-4">
@@ -246,61 +252,51 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 function CreditsCard({ earned, planned, total }: { earned: number; planned: number; total: number | null }) {
   const pct = (n: number) => (total ? Math.min(100, (n / total) * 100) : 0);
   return (
-    <Card className="gap-3">
-      <CardHeader>
-        <CardDescription>Credits</CardDescription>
-        <CardTitle className="text-2xl tabular-nums">
-          {earned + planned}
-          {total && <span className="text-base font-normal text-muted-foreground"> / {total}</span>}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-2">
-        {total && (
-          <div className="flex h-2 overflow-hidden rounded-full bg-muted" aria-label={`${earned} earned, ${planned} planned of ${total}`}>
-            <div className="bg-emerald-500" style={{ width: `${pct(earned)}%` }} />
-            <div className="bg-violet-400/80" style={{ width: `${pct(planned)}%` }} />
-          </div>
-        )}
-        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs whitespace-nowrap text-muted-foreground">
-          <span className="flex items-center gap-1"><span className="size-2 rounded-full bg-emerald-500" />{earned} earned</span>
-          <span className="flex items-center gap-1" title="In progress now or planned"><span className="size-2 rounded-full bg-violet-400" />{planned} ahead</span>
+    <div data-line="dashboard" className="space-y-2 rounded-xl bg-line-soft px-5 py-4 text-line-ink">
+      <p className="text-sm font-semibold opacity-85">Credits</p>
+      <p className="text-[1.75rem] leading-tight font-bold tracking-tight tabular-nums">
+        {earned + planned}
+        {total && <span className="text-base font-normal opacity-80"> / {total}</span>}
+      </p>
+      {total && (
+        <div className="flex h-1.5 overflow-hidden rounded-full bg-white/70" aria-label={`${earned} earned, ${planned} planned of ${total}`}>
+          <div className="bg-line" style={{ width: `${pct(earned)}%` }} />
+          <div className="bg-line/35" style={{ width: `${pct(planned)}%` }} />
         </div>
-      </CardContent>
-    </Card>
+      )}
+      <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm whitespace-nowrap opacity-85">
+        <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-line" />{earned} earned</span>
+        <span className="flex items-center gap-1.5" title="In progress now or planned"><span className="size-2 rounded-full bg-line/35" />{planned} ahead</span>
+      </div>
+    </div>
   );
 }
 
-function Stat({ icon: Icon, label, value, hint }: { icon: typeof GraduationCap; label: string; value: string; hint: string }) {
+function Stat({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
-    <Card className="gap-3">
-      <CardHeader>
-        <CardDescription className="flex items-center gap-1.5"><Icon className="size-4" />{label}</CardDescription>
-        <CardTitle className="text-2xl">{value}</CardTitle>
-      </CardHeader>
-      <CardContent className="text-xs text-muted-foreground">{hint}</CardContent>
-    </Card>
+    <div data-line="calendar" className="rounded-xl bg-line-soft px-5 py-4 text-line-ink">
+      <p className="text-sm font-semibold opacity-85">{label}</p>
+      <p className="mt-1 text-[1.75rem] leading-tight font-bold tracking-tight">{value}</p>
+      <p className="mt-0.5 text-sm opacity-85">{hint}</p>
+    </div>
   );
 }
 
 function CheckStat({ hasPlan, errors, warnings }: { hasPlan: boolean; errors: number; warnings: number }) {
   const ok = errors === 0;
   return (
-    <Card className="gap-3">
-      <CardHeader>
-        <CardDescription className="flex items-center gap-1.5">
-          {ok ? <CheckCircle2 className="size-4" /> : <AlertTriangle className="size-4" />}
-          Plan check
-        </CardDescription>
-        <CardTitle className={cn("text-2xl", hasPlan && (ok ? "text-emerald-700 dark:text-emerald-400" : "text-red-700 dark:text-red-400"))}>
-          {!hasPlan ? "Not run" : ok ? "Passes" : `${errors} problem${errors === 1 ? "" : "s"}`}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="text-xs text-muted-foreground">
+    <div data-line={hasPlan && !ok ? undefined : "plan"} className={cn("rounded-xl px-5 py-4", hasPlan && !ok ? "bg-bad-soft text-bad" : "bg-line-soft text-line-ink")}>
+      <p className="text-sm font-semibold opacity-85">Plan check</p>
+      <p className="mt-1 flex items-center gap-2 text-[1.75rem] leading-tight font-bold tracking-tight">
+        {hasPlan && (ok ? <CheckCircle2 className="size-6" /> : <AlertTriangle className="size-6" />)}
+        {!hasPlan ? "Not run" : ok ? "Passes" : `${errors} problem${errors === 1 ? "" : "s"}`}
+      </p>
+      <p className="mt-0.5 text-sm opacity-85">
         {!hasPlan
           ? "Runs on every new plan"
           : `Credits, F-1 rules, prerequisites, requirements${warnings ? ` · ${warnings} to double-check` : ""}`}
-      </CardContent>
-    </Card>
+      </p>
+    </div>
   );
 }
 
@@ -318,10 +314,10 @@ function PlanSummary({
   advisingUrl: string;
 }) {
   return (
-    <Card className="border-violet-200 bg-gradient-to-br from-violet-50/80 to-card dark:border-violet-500/30 dark:from-violet-500/10">
+    <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <Sparkles className="size-4 text-violet-600 dark:text-violet-400" />
+          <ListChecks className="size-4 text-primary" />
           Plan summary
         </CardTitle>
         {request && (
@@ -340,7 +336,7 @@ function PlanSummary({
                 key={i.message}
                 className={cn(
                   "flex items-start gap-2 text-sm",
-                  i.level === "error" ? "text-red-700 dark:text-red-400" : "text-amber-800 dark:text-amber-400",
+                  i.level === "error" ? "text-bad" : "text-warning",
                 )}
               >
                 {i.level === "error" ? <OctagonAlert className="mt-0.5 size-4 shrink-0" /> : <AlertTriangle className="mt-0.5 size-4 shrink-0" />}
@@ -351,7 +347,7 @@ function PlanSummary({
         )}
         {questions.length > 0 && (
           <div className="rounded-lg border bg-card p-3">
-            <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Confirm with your advisor</p>
+            <p className="mb-2 text-sm font-semibold">Confirm with your advisor</p>
             <ul className="list-disc space-y-1 pl-4 text-sm">
               {questions.map((q) => <li key={q}>{q}</li>)}
             </ul>
@@ -374,8 +370,8 @@ function EmptyState({ onGenerate }: { onGenerate: () => void }) {
   return (
     <Card className="items-center border-dashed py-10 text-center">
       <CardContent className="flex max-w-md flex-col items-center gap-3">
-        <div className="flex size-11 items-center justify-center rounded-full bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">
-          <Sparkles className="size-5" />
+        <div className="flex size-11 items-center justify-center rounded-full bg-good-soft text-primary">
+          <Route className="size-5" />
         </div>
         <h2 className="text-lg font-semibold">Build your plan</h2>
         <p className="text-sm text-muted-foreground">
@@ -383,7 +379,7 @@ function EmptyState({ onGenerate }: { onGenerate: () => void }) {
           graduation. Every plan is checked against credit, visa, prerequisite and degree rules.
         </p>
         <Button onClick={onGenerate} className="mt-1">
-          <Sparkles />
+          <Route />
           Generate my plan
         </Button>
       </CardContent>
@@ -396,7 +392,7 @@ function GeneratingState({ message, count }: { message: string | null; count: nu
     <Card aria-live="polite">
       <CardContent className="space-y-4">
         <div className="flex items-center gap-3">
-          <Loader2 className="size-5 animate-spin text-violet-600" />
+          <Loader2 className="size-5 animate-spin text-primary" />
           <div>
             <p className="text-sm font-medium">{message}</p>
             <p className="text-xs text-muted-foreground">This usually takes under a minute. You can leave this page; the plan is saved when it&apos;s done.</p>
@@ -455,7 +451,7 @@ function ReplanDialog({
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
           <Button onClick={onSubmit}>
-            <Sparkles />
+            <Route />
             Make new plan
           </Button>
         </DialogFooter>

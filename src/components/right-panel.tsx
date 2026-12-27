@@ -63,10 +63,10 @@ export function RightPanel() {
   }
 
   return (
-    <aside className="flex h-full min-h-0 flex-col border-l bg-background">
+    <aside className="flex h-full min-h-0 flex-col border-l bg-panel">
       <div className="flex items-center gap-3 border-b p-4">
         <Avatar className="size-10">
-          <AvatarFallback>{initials(profile.name)}</AvatarFallback>
+          <AvatarFallback className="bg-primary text-sm font-semibold text-primary-foreground">{initials(profile.name)}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{profile.name}</p>
@@ -92,6 +92,9 @@ export function RightPanel() {
     </aside>
   );
 }
+
+/** Suggestion chips take the map's line colours in turn. */
+const CHIP_LINES = ["dashboard", "calendar", "plan", "policies"] as const;
 
 function AdvisorChat({ firstName }: { firstName: string }) {
   const [messages, setMessages] = useState<Message[]>([
@@ -158,7 +161,7 @@ function AdvisorChat({ firstName }: { firstName: string }) {
           <Bot className="size-4" />
         </span>
         <div>
-          <p className="text-sm font-medium leading-tight">AI Advisor</p>
+          <p className="text-[0.9375rem] font-semibold leading-tight">AI Advisor</p>
           <p className="text-xs text-muted-foreground">Only answers about your studies and college</p>
         </div>
       </div>
@@ -168,12 +171,12 @@ function AdvisorChat({ firstName }: { firstName: string }) {
           <div
             key={i}
             className={cn(
-              "max-w-[90%] rounded-2xl px-3 py-2 text-sm leading-relaxed [overflow-wrap:anywhere]",
+              "animate-rise-in max-w-[90%] rounded-2xl px-3.5 py-2 text-[0.9375rem] leading-relaxed [overflow-wrap:anywhere]",
               m.role === "user"
                 ? "ml-auto rounded-br-sm bg-primary text-primary-foreground whitespace-pre-wrap"
                 : m.error
-                  ? "rounded-bl-sm border border-red-200 bg-red-50 text-red-900 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200"
-                  : "rounded-bl-sm bg-muted",
+                  ? "rounded-bl-sm border border-bad/25 bg-bad-soft text-bad"
+                  : "rounded-bl-sm border bg-background",
             )}
           >
             {m.role === "user" ? (
@@ -182,21 +185,23 @@ function AdvisorChat({ firstName }: { firstName: string }) {
               <Markdown components={MARKDOWN}>{m.text}</Markdown>
             ) : (
               <span className="inline-flex gap-1 py-1" aria-label="Advisor is typing">
-                <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground/60" />
-                <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground/60 [animation-delay:150ms]" />
-                <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground/60 [animation-delay:300ms]" />
+                <span className="size-1.5 animate-pulse rounded-full bg-muted-foreground/70" />
+                <span className="size-1.5 animate-pulse rounded-full bg-muted-foreground/70 [animation-delay:150ms]" />
+                <span className="size-1.5 animate-pulse rounded-full bg-muted-foreground/70 [animation-delay:300ms]" />
               </span>
             )}
           </div>
         ))}
         {messages.length === 1 && (
           <div className="flex flex-col items-start gap-2 pt-2">
-            {SUGGESTIONS.map((s) => (
+            {SUGGESTIONS.map((s, i) => (
               <button
                 key={s}
                 type="button"
                 onClick={() => send(s)}
-                className="rounded-full border px-3 py-1.5 text-left text-xs transition-colors hover:bg-muted"
+                data-line={CHIP_LINES[i % CHIP_LINES.length]}
+                className="animate-rise-in rounded-full bg-line-soft px-3 py-1.5 text-left text-sm font-medium text-line-ink transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-px hover:shadow-[0_3px_10px_-4px_var(--line)]"
+                style={{ animationDelay: `${i * 60}ms` }}
               >
                 {s}
               </button>
@@ -213,7 +218,7 @@ function AdvisorChat({ firstName }: { firstName: string }) {
           send(input);
         }}
       >
-        <div className="flex items-end gap-2 rounded-xl border bg-background p-2 focus-within:ring-2 focus-within:ring-ring/40">
+        <div className="flex items-end gap-2 rounded-lg border bg-background p-2 transition-shadow focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/20">
           <Textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}

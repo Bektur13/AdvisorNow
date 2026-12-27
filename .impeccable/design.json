@@ -1,0 +1,317 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-27T00:00:00Z",
+  "title": "Design System: AdvisorNow",
+  "extensions": {
+    "colorMeta": {
+      "rainy-night": {
+        "role": "primary",
+        "displayName": "BC Rainy Night Blue",
+        "canonical": "#162f57",
+        "tonalRamp": [
+          "#0b182d",
+          "#122644",
+          "#162f57",
+          "#2b4a7d",
+          "#4f6d9f",
+          "#8aa2c6",
+          "#c3d1e6",
+          "#e9eef6"
+        ]
+      },
+      "brutus-blue": {
+        "role": "primary",
+        "displayName": "BC Brutus Blue",
+        "canonical": "#003d79",
+        "tonalRamp": [
+          "#001a36",
+          "#002a55",
+          "#003d79",
+          "#2f5f95",
+          "#6b8fbf",
+          "#a6bedd",
+          "#d3e0ef",
+          "#e8f0fb"
+        ]
+      },
+      "fountain-cyan": {
+        "role": "secondary",
+        "displayName": "Fountain Blue (Dashboard line)",
+        "canonical": "#00aeef",
+        "tonalRamp": [
+          "#00283a",
+          "#00577a",
+          "#0085b8",
+          "#00aeef",
+          "#4cc6f4",
+          "#8fdbf8",
+          "#c8eefc",
+          "#e2f6fd"
+        ]
+      },
+      "beehive-gold": {
+        "role": "secondary",
+        "displayName": "Beehive Gold (Calendar line)",
+        "canonical": "#f2c01e",
+        "tonalRamp": [
+          "#2e2400",
+          "#765600",
+          "#b38a00",
+          "#f2c01e",
+          "#f6d15c",
+          "#f9e08f",
+          "#fbecbe",
+          "#fdf4d4"
+        ]
+      },
+      "rain-garden-green": {
+        "role": "secondary",
+        "displayName": "Rain Garden Green (My Plan line)",
+        "canonical": "#aab720",
+        "tonalRamp": [
+          "#22270a",
+          "#4f5a06",
+          "#7c8814",
+          "#aab720",
+          "#c1cb5a",
+          "#d5dd8d",
+          "#e7ecbd",
+          "#f2f6d6"
+        ]
+      },
+      "line-sky": {
+        "role": "secondary",
+        "displayName": "Sky (Policies line)",
+        "canonical": "#5b9be6",
+        "tonalRamp": [
+          "#0c2442",
+          "#1d4a80",
+          "#3a74bf",
+          "#5b9be6",
+          "#86b6ed",
+          "#adcdf2",
+          "#d2e4f8",
+          "#e8f0fb"
+        ]
+      },
+      "lily-orange": {
+        "role": "tertiary",
+        "displayName": "Day Lily Orange",
+        "canonical": "#e36f1e",
+        "tonalRamp": [
+          "#3d1803",
+          "#6b2c06",
+          "#a8480a",
+          "#e36f1e",
+          "#ee9555",
+          "#f5bb8f",
+          "#fadcc4",
+          "#fdf0e4"
+        ]
+      },
+      "maple-red": {
+        "role": "tertiary",
+        "displayName": "Fall Maple Red",
+        "canonical": "#c4122f",
+        "tonalRamp": [
+          "#33040c",
+          "#5e0818",
+          "#b3102b",
+          "#c4122f",
+          "#df5168",
+          "#ec8f9e",
+          "#f6c8cf",
+          "#fcebee"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#14203a",
+        "tonalRamp": [
+          "#14203a",
+          "#2c3850",
+          "#465168",
+          "#5a6478",
+          "#8790a1",
+          "#b5bcc8",
+          "#e2e7ef",
+          "#f5f7fb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "page-title": {
+        "displayName": "Page title",
+        "purpose": "Once per page."
+      },
+      "section-title": {
+        "displayName": "Section title",
+        "purpose": "Headings inside pages."
+      },
+      "stat": {
+        "displayName": "Stat",
+        "purpose": "Numbers on tiles."
+      },
+      "card-title": {
+        "displayName": "Card title",
+        "purpose": "Panel titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Content."
+      },
+      "body-sm": {
+        "displayName": "Body sm",
+        "purpose": "Sidebar items, chat, attention details."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Hints and metadata."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Station notes such as You are here."
+      }
+    },
+    "shadows": [
+      {
+        "name": "drawer",
+        "value": "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)",
+        "purpose": "Open drawers on small screens."
+      },
+      {
+        "name": "chip-glow",
+        "value": "0 3px 10px -4px var(--line)",
+        "purpose": "Hovered chat suggestion chip."
+      }
+    ],
+    "motion": [
+      {
+        "name": "line-draw",
+        "value": "900ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The degree line drawing in once."
+      },
+      {
+        "name": "station-pulse",
+        "value": "2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite",
+        "purpose": "The current quarter's station."
+      },
+      {
+        "name": "rise-in",
+        "value": "260ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Page and chat message entry."
+      },
+      {
+        "name": "state",
+        "value": "200ms ease-out",
+        "purpose": "Hover and selection changes."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action on a page.",
+      "html": "<button class=\"ds-btn\">Re-plan</button>",
+      "css": ".ds-btn{font:600 14px 'Source Sans 3',Arial,sans-serif;background:#003d79;color:#fff;height:32px;padding:0 12px;border:0;border-radius:12px;cursor:pointer;transition:background .2s}.ds-btn:hover{background:#00346a}.ds-btn:focus-visible{outline:3px solid rgb(61 143 214 / .5);outline-offset:2px}.ds-btn:active{background:#002a55}"
+    },
+    {
+      "name": "Sidebar",
+      "kind": "nav",
+      "refersTo": "sidebar",
+      "description": "Pages as colored lines on the night-blue map.",
+      "html": "<nav class=\"ds-side\"><a class=\"ds-on\" href=\"#\">Dashboard<i style=\"background:#00aeef\"></i></a><a href=\"#\">Academic Calendar<i style=\"background:#f2c01e\"></i></a><a href=\"#\">My Plan<i style=\"background:#aab720\"></i></a><a href=\"#\">Policies<i style=\"background:#5b9be6\"></i></a></nav>",
+      "css": ".ds-side{background:#162f57;padding:12px;display:flex;flex-direction:column;gap:4px;font:400 15px 'Source Sans 3',Arial,sans-serif}.ds-side a{display:flex;align-items:center;justify-content:space-between;color:#b9c7dd;padding:8px 10px;border-radius:12px;text-decoration:none;transition:background .2s}.ds-side a:hover{background:rgb(255 255 255 / .06);color:#fff}.ds-side a:focus-visible{outline:3px solid #00aeef}.ds-side a.ds-on{background:rgb(255 255 255 / .09);color:#fff;font-weight:600}.ds-side i{display:block;height:6px;width:10px;border-radius:9px;transition:width .3s}.ds-side a:hover i{width:16px}.ds-side a.ds-on i{width:24px}"
+    },
+    {
+      "name": "Degree Line",
+      "kind": "custom",
+      "description": "Quarters as stations; this quarter pulses.",
+      "html": "<div class=\"ds-line\"><span class=\"d\"></span><span class=\"d\"></span><span class=\"bad\"></span><span class=\"here\"></span><span class=\"p\"></span><span class=\"end\"></span></div>",
+      "css": ".ds-line{position:relative;display:flex;justify-content:space-between;align-items:center;padding:20px;background:linear-gradient(#00aeef,#00aeef) 20px 50%/55% 8px no-repeat}.ds-line span{width:18px;height:18px;border-radius:50%;background:#00aeef;box-shadow:0 0 0 4px #fff}.ds-line .bad{background:#c4122f}.ds-line .here{width:28px;height:28px;background:#fff;border:6px solid #003d79;box-sizing:border-box}.ds-line .p{background:#fff;border:4px solid #00aeef;box-sizing:border-box}.ds-line .end{width:32px;height:32px;background:#fff;border:7px solid #14203a;box-sizing:border-box}"
+    },
+    {
+      "name": "Stat Tile",
+      "kind": "card",
+      "refersTo": "stat-tile-cyan",
+      "description": "Number on a tile tinted with a line color.",
+      "html": "<div class=\"ds-tile\"><p>Credits earned</p><b>55 / 90</b></div>",
+      "css": ".ds-tile{background:#e2f6fd;color:#00577a;border-radius:16.8px;padding:16px 20px;font-family:'Source Sans 3',Arial,sans-serif;font-variant-numeric:tabular-nums}.ds-tile p{margin:0;font-size:14px;font-weight:600;opacity:.85}.ds-tile b{display:block;margin-top:4px;font-size:28px;font-weight:700}"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "status-perfect",
+      "description": "Perfect, Warning or Bad.",
+      "html": "<span class=\"ds-b ds-g\">Perfect</span> <span class=\"ds-b ds-w\">Warning</span> <span class=\"ds-b ds-r\">Bad</span>",
+      "css": ".ds-b{font:600 12px 'Source Sans 3',Arial,sans-serif;display:inline-flex;padding:2px 8px;border-radius:9999px}.ds-g{background:#f2f6d6;color:#4f5a06}.ds-w{background:#fdf0e4;color:#a8480a}.ds-r{background:#fcebee;color:#b3102b}"
+    },
+    {
+      "name": "Chat Chips",
+      "kind": "chip",
+      "description": "Suggestions in the four line colors.",
+      "html": "<div class=\"ds-chips\"><button style=\"background:#e2f6fd;color:#00577a\">I failed CS 212</button><button style=\"background:#fdf4d4;color:#765600\">When can I apply for CPT?</button></div>",
+      "css": ".ds-chips{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.ds-chips button{font:500 14px 'Source Sans 3',Arial,sans-serif;border:0;border-radius:9999px;padding:6px 12px;cursor:pointer;transition:transform .2s}.ds-chips button:hover{transform:translateY(-1px)}.ds-chips button:focus-visible{outline:3px solid #3d8fd6}"
+    }
+  ],
+  "narrative": {
+    "northStar": "your degree is a route",
+    "overview": "AdvisorNow is set like a metro map in Bellevue College's own colors. Every page is a colored line, the student's quarters are stations, and \"You are here\" is always obvious. It stays a calm, readable student dashboard first (Notion is the bar for calm); the map supplies color, a little motion and one signature: the degree line.",
+    "keyCharacteristics": [
+      "A Rainy Night Blue sidebar like an enamel map, with each page marked by its line color.",
+      "One leading line color per page from BC's secondary palette: Dashboard cyan, Calendar gold, My Plan green, Policies sky blue.",
+      "Tinted tiles and chips in line colors with dark same-hue text, never grey on grey.",
+      "Brutus Blue for actions; Maple Red and Day Lily Orange only for problems and warnings.",
+      "Motion that shows state: the degree line draws in once, the current station pulses, everything else moves in 200 to 300 ms."
+    ],
+    "rules": [
+      {
+        "name": "The One Line Per Page Rule",
+        "body": "Each page leads with one line color; other line colors appear only in small doses (stat tiles, chat chips, the sidebar markers). This keeps BC's \"one or two secondary colors\" guidance true screen by screen.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dark Ink Rule",
+        "body": "Gold and green are never text on a light ground (BC's rule). Tiles and chips use the matching `-ink` color on the `-tint`; the bright color is only for lines, dots and markers.",
+        "section": "colors"
+      },
+      {
+        "name": "The Status Rule",
+        "body": "Green means fine, orange means check this, red means fix this. Line colors never stand in for status.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do keep every shadcn/Radix component and style it with the theme tokens and `data-line`.",
+      "Do keep motion to the degree line, the current station and short state changes, and switch it all off under reduced motion."
+    ],
+    "donts": [
+      "Don't put gold or green text on a light ground; use the ink colors.",
+      "Don't use line colors to mean status, or more than one leading line color on a page.",
+      "Don't add colors outside BC's palette, gradients, glass or purple \"AI\" accents, or sparkle icons for AI actions.",
+      "Don't use small all-caps labels above headings."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "a8b00add5110110ba59d397532686889f1221931dce290d9d4dd2fcd6192b2c5"
+  }
+}
