@@ -216,6 +216,7 @@ export default function DashboardPage() {
               results={audit.requirements}
               diversity={audit.diversity}
               source={program.source}
+              approximate={program.approximate}
             />
           ) : (
             <RequirementsNotLoaded name={program.name} catalogUrl={program.catalogUrl} />
@@ -267,10 +268,12 @@ function DegreeRequirements({
   results,
   diversity,
   source,
+  approximate,
 }: {
   results: RequirementResult[];
   diversity: { met: boolean; course?: string };
   source: { label: string; url: string };
+  approximate?: boolean;
 }) {
   return (
     <Card>
@@ -281,6 +284,7 @@ function DegreeRequirements({
           <a href={source.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 underline-offset-4 hover:underline">
             {source.label} <ExternalLink className="size-3" />
           </a>
+          {approximate && ". Some areas may not match the catalog exactly: check them with your advisor."}
         </CardDescription>
       </CardHeader>
       <CardContent>

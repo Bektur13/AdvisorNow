@@ -1,0 +1,105 @@
+
+
+Data Management and Analysis BAS, Business Intelligence Concentration
+Print this Page
+
+
+
+The Bachelor of Applied Science in Data Management and Analysis, Business Intelligence Concentration provides graduates with the skills and knowledge needed for employment in the rapidly emerging field of data analytics, which comprises analyzing and interpreting the large datasets now available in a wide range of organizations and industries. Modern data analytics brings together tools and techniques from business, communication, graphic arts, information technology and statistics to collect, mine, interpret and represent large datasets to illustrate concepts and inform decisions.
+
+Learning Outcomes
+
+Degree recipients should be able to:
+
+Use technical tools and statistical knowledge to answer questions using data
+Plan and organize multiple projects to meet deadlines
+Apply data analytics within business contexts, in accordance with best practices, laws and regulations, and ethics
+Communicate effectively in multiple contexts and a variety of formats
+Program Eligibility
+
+Individuals must have:
+
+Completion of the 60-66 credits of the program prerequisites or equivalent credits that represent the combination of program admission required courses and other college-level credits
+A minimum grade of “C” (2.0 GPA) is required for all Math and English prerequisite courses
+Cumulative GPA of 2.0 in all college courses
+Level one Excel proficiency
+Degree Requirements
+
+Completion of all required courses as shown on the worksheet for each corresponding concentration. In addition to eligibility requirements, students must also achieve the following:
+
+Complete Major Core, Electives and Concentration with a grade of C (2.0) or better.
+A minimum cumulative GPA of 2.0 for all coursework taken at BC and the courses applied to the degree, including credits transferred from other colleges
+At least 45 quarter credits for the degree must be completed in residence at BC, of which 30 credits must be upper-division
+Technical and math credits must not be more than 5 years old.
+Application Process
+
+This is a selective admissions program. Meeting minimum requirements does not guarantee admission, as the number of qualified applicants may exceed the number of available seats in the program. It is recommended that students meet with the program manager before filling out the BAS application to make sure they qualify.  Check the program’s website today to see if you are ready to apply and schedule an appointment.
+
+To be considered for the Bachelor of Applied Science in Data Management and Analysis- Business Intelligence, prospective students must submit the following:
+
+First-time Bellevue College students must apply for General Admission before filling out the BAS degree application. Processing time for general admissions is typically 1-3 business days.
+All students who have transfer credits will need to follow the steps for submitting official transcripts from all regionally accredited colleges attended other than Bellevue College. This will include completing the program-specific Transfer Credit Request form for each transcript. Your application can be reviewed with unofficial transcripts. However, your acceptance into the program will not be determined until official transcripts have been received and evaluated.
+Fill out and submit the BAS application. The Application Fee of $50 will be accepted at the time of completion. You will also be required to upload all unofficial transcripts if not already on file with Bellevue College.
+
+
+Program Prerequisites (60-61 CR)
+Associate degree in Accounting, Business, Business Analysis & Technology, Marketing, Computer Science or Information Systems, related field, or an equivalent
+ENGL 101 with a C or better 5 CR
+ENGL 201 or ENGL 235 or ENGL 271 with a C or better 5 CR
+MATH 138 or MATH 141 or MATH 151 or higher with a C or better 5 CR
+BATECH 165 or CS 250 or Challenge test for Excel proficiency (see Program Manager) 5 CR
+Humanities from AAS-DTA transfer list 5 CR
+Social Science from AAS-DTA transfer list 5 CR
+Science course in physical, biological, and/or Earth sciences or math from AAS-DTA list 5 CR
+Natural Science Lab-based course from AAS-DTA transfer list 5-6 CR
+Any college-level credits (100-level or above) not used for any other degree requirement 20 CR
+
+Students, who don’t have an associate degree in the field listed above, should contact the Program Manager for more information. Students may be admitted with 65 credits that represent the combinations of program prerequisites and other college-level credits.
+
+Technology or math credits must not be more than 5 years old. Math classes more than 5 years old may be accepted based on Math placement test results (see Program Manager).
+
+BAS Degree Core (45 CR)
+BUSIT 103 - SQL Fundamentals 5 CR
+CMST 340 - Advanced Communication in Business & Technology 5 CR
+DATA 310 - Introduction to Analytics 5 CR
+DATA 320 - Data Acquisition and Management 5 CR
+DATA 330 - Business Intelligence Applications 5 CR
+DATA 333 - Applied Programming Concepts 5 CR
+MKTG 262 - Measurement and Analytics 5 CR
+MKTG 462 - Data Visualization & Advanced Analytics 5 CR
+PHIL 375 - Ethical Issues in Information Technology 5 CR
+Electives (20 CR)
+Any college-level credits (100-level or above) not used for any other degree requirement.
+Concentration Requirements - Business Intelligence (55 CR)
+Humanities, Social Science, or Natural Science course from the AAS-DTA list 5 CR
+
+ 
+
+DATA 331 - Applied Database Concepts 5 CR
+DATA 332 - Data Warehousing 5 CR
+DEV 300 - Problem Solving Strategies 5 CR
+DEV 312 - Project Management for IT 5 CR
+MATH 130 - Introduction to Statistics 5 CR
+
+Choose one option from the following:
+
+AI 101 Artificial Intelligence and Robotics Fundamentals or BUS 101 Introduction to Business 5 CR
+
+Choose three options from the following:
+
+DATA 336 - Dimensional Modeling 5 CR
+DATA 450 - Data Pipeline 5 CR
+DATA 460 - Data Analysis with Software and Programming 5 CR
+DATA 494 - Special Topics in Data Management and Analysis 5 CR
+DATA 299 - Independent Study in Data Management and Analysis 5 CR
+DATA 499 - Independent Study in Data Management and Analysis 5 CR
+IT 330 - Cloud Technologies for Business 5 CR
+SEC 328 - Information Security Essentials 5 CR
+
+Intended to be taken at the end of the program. Choose one from the following:
+
+DATA 485 Data Analytics Capstone Project or EXPRL 490 Internship Experience 5 CR
+Total Credits: 180-181
+
+
+Print this Page

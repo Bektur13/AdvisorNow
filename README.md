@@ -20,7 +20,7 @@ Built for ForgeHacks, AI Education track.
 |---|---|
 | **Dashboard** | Their degree drawn as a metro line: finished quarters, failed classes to retake, "You are here", and graduation. Plus what needs attention now, credits, GPA and next quarter's classes. |
 | **Academic Calendar** | Bellevue College's 2026-27 dates plus the student's own visa dates, each linked to its source. |
-| **My Plan** | Upload an unofficial transcript, confirm it, and get a checked plan to graduation. Re-plan with a note such as "I'm failing CS 212". |
+| **My Plan** | Upload an unofficial transcript, confirm it, and get a checked plan to graduation, with full requirement checks for 56 degrees. Re-plan with a note such as "I'm failing CS 212". |
 | **Policies** | The rules that apply to *this* student, in plain words with official sources. F-1 students get a personal summary: full-time status, CPT, the OPT window, I-20 and passport dates. Residents see residency, FAFSA/WASFA and financial aid rules. |
 | **AI Advisor** | A chat that knows the student's record and the college's data. It answers only about their studies, college and visa rules. |
 
@@ -101,7 +101,7 @@ Open http://localhost:3000 and create an account. Use a `@bellevuecollege.edu` e
 | Command | What it does |
 |---|---|
 | `npm run dev` | Development server |
-| `npm test` | Rules tests: plan checker, transcript checker, F-1 status (38 tests) |
+| `npm test` | Rules tests: plan checker, transcript checker, F-1 status, degree data (96 tests) |
 | `npm run lint` | ESLint |
 | `npm run build` | Production build |
 | `npm run db:migrate` | Create or update the database tables |
@@ -132,11 +132,23 @@ Every college is described in one standard format (`src/lib/college-types.ts`), 
 
 - `bellevue-college.ts`: the quarter system, the 2026-27 calendar, and detailed degree requirements in `DETAILED`.
 - `bellevue-catalog.ts`: all 127 programs from the 2026-27 catalog.
+- `bellevue-requirements.ts`: requirements for 55 more degrees, generated from the catalog's program pages (see below).
 - `bellevue-policies.ts`: policies in plain words. Each lists who it applies to, its sources and when it was checked.
 - `bellevue-prerequisites.ts`: a simplified prerequisite list.
 - `index.ts`: the registry of supported colleges.
 
 A program gets a full degree check once its detailed requirements are added. Until then the dashboard links to its catalog page.
+
+### Degree requirements from the catalog
+
+56 of the 59 degrees have full requirements: every transfer and non-transfer associate degree, 23 of the 25 bachelor's entries and 22 of the 23 professional/technical degrees. Certificates are listed but not checked yet.
+
+- The AAS-DTA was entered by hand from its degree worksheet.
+- The other 55 are parsed from the program pages saved in `catalog/` by `scripts/parse-catalog.py`. `scripts/build-requirements.py` then writes `src/data/colleges/bellevue-requirements.ts`.
+- Rebuild after saving new pages with `python3 scripts/build-requirements.py`.
+- 42 match the catalog's credits exactly. 13 are within a course of it and marked `approximate`; their dashboard asks the student to check with an advisor.
+- Not loaded: Eastern at Bellevue College (a partnership page), Allied Health AAS-T (four certificate tracks) and Interior Design BAA (its parsed credits don't match the catalog).
+- `npm test` checks every program's data: unique ids, valid course codes, and credits that add up to the catalog total.
 
 ## Design
 

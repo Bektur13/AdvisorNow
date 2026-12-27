@@ -14,7 +14,7 @@ AdvisorNow is an AI academic advisor that turns a student's unofficial transcrip
 
 > When a college student fails a class or gets dropped over a payment, their whole degree plan breaks, and fixing it means waiting for an advising appointment. For international students it's worse: one online class too many can put their visa at risk.
 >
-> AdvisorNow fixes that. Upload your unofficial transcript, and in about a minute you get a quarter-by-quarter plan to graduation. The AI drafts it, and plain code checks every rule: F-1 limits, prerequisites, requirements and credits. Next to it are your college's calendar, the policies that apply to you, and an advisor chat that only talks about your studies. It works today for all 127 programs at Bellevue College.
+> AdvisorNow fixes that. Upload your unofficial transcript, and in about a minute you get a quarter-by-quarter plan to graduation. The AI drafts it, and plain code checks every rule: F-1 limits, prerequisites, requirements and credits. Next to it are your college's calendar, the policies that apply to you, and an advisor chat that only talks about your studies. It works today at Bellevue College, with full requirement checks for 56 degrees.
 
 ## 3-minute pitch (with the deck)
 
@@ -26,7 +26,7 @@ AdvisorNow is an AI academic advisor that turns a student's unofficial transcrip
 | 1:20 | How a plan is made | "Upload the unofficial transcript from ctcLink. The AI reads it, code checks it against the transcript's own totals, and you confirm it. Then the AI drafts a plan, and plain code checks every rule. If anything fails, the AI fixes it. The AI drafts; code checks." |
 | 1:50 | International students | "Every quarter is checked against F-1 full-time rules. It tells you whether CPT is possible for your program, works out your OPT window, and warns you before your I-20 or passport runs out." |
 | 2:15 | Trust | "It stays on topic, it links every rule to its official source, it never stores your transcript file, and every plan passes a rules engine with automated tests." |
-| 2:30 | Working today | "This isn't a mockup: 127 programs, 38 tests, about 6 to 8 cents per plan, with daily limits so costs stay capped." |
+| 2:30 | Working today | "This isn't a mockup: 56 degrees with full requirement checks, 96 automated tests, about 6 to 8 cents per plan, with daily limits so costs stay capped." |
 | 2:45 | Next | "Next: an advisor view to approve plans in minutes, then every program in full, then more colleges, which only need a data file each." |
 | 2:55 | Close | "Your degree is a route. AdvisorNow shows you where you are. Let me show you." |
 
@@ -93,7 +93,7 @@ AdvisorNow turns a student's unofficial transcript into a quarter-by-quarter pla
 - Next.js 16, React 19, Tailwind v4 and shadcn/ui, with PostgreSQL and Better Auth.
 - The Claude API reads transcripts, drafts plans and powers the advisor.
 - A rules engine in plain TypeScript validates every plan and feeds problems back to the AI to fix.
-- Bellevue College's calendar, 127 programs and policies are encoded in one standard college format.
+- Bellevue College's calendar, policies and all 127 programs are encoded in one standard college format, with full requirements for 56 degrees read from the catalog.
 
 ### Challenges
 - Getting reliable data without access to the college's systems: transcript reading plus a totals check plus student confirmation.
@@ -101,7 +101,7 @@ AdvisorNow turns a student's unofficial transcript into a quarter-by-quarter pla
 - Encoding F-1, CPT and OPT rules correctly, including Bellevue College's Fall 2026 CPT change.
 
 ### Accomplishments
-- It works end to end today: 127 programs, 38 automated tests, about 6 to 8 cents per plan.
+- It works end to end today: 56 degrees with full requirement checks, 96 automated tests, about 6 to 8 cents per plan.
 - It works on laptops and phones.
 
 ### What we learned

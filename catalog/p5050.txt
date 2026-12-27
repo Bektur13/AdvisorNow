@@ -1,0 +1,112 @@
+
+
+Software Development BAS, Application Development concentration
+Print this Page
+
+
+
+The BAS in Software Development will provide graduates with a broad base of theoretical and technical knowledge, as well as specialized knowledge in one of the concentration areas: application development or artificial intelligence. 
+
+The Application Development concentration will include fundamentals of programming, OOP, design patterns and practices, database applications, web technologies, and application environments, including mobile devices and the cloud.
+
+Additional information can be found at bellevuecollege.edu/softwaredevelopment/. 
+
+Learning Outcomes
+
+Program graduates should be able to:
+
+Apply core competencies learned in the graduate’s chosen concentration to function as a successful professional in the field of Software Development.
+Apply a broad understanding of software development, creative problem-solving techniques and systems thinking to develop solutions.
+Work effectively in multi-disciplinary teams to apply development strategies in support of organizational goals.
+Identify and analyze user needs and take them into account in the selection, creation, evaluation, implementation and administration of software development.
+Work efficiently and effectively applying sound project management techniques and professional communication skills.
+Analyze the local and global impact of information technology on individuals, organizations, and society.
+Apply best practices and standards, conform to legal and regulatory standards, and apply appropriate ethical considerations including respect for privacy and intellectual property.
+Engage in continuing professional development through lifelong learning.
+Analyze and apply sustainable business practices.
+Demonstrate the breadth and depth of the educational preparation through the completion of a capstone project.
+Program Eligibility
+
+Individuals must have:
+
+Associate degree in an information technology or computer science-related field from a regionally accredited institution, or
+Program Prerequisites or equivalent credits that represent the combination of program admission required courses and other college-level credits.
+Cumulative GPA of 2.0 or higher, with a minimum grade of C in all prerequisite courses.
+At least 20-21 credits of general education requirements are to be completed as part of the associate’s degree.
+Technical credits may not be accepted if more than 5 years old. These requirements may be substituted for specialized experience (see Program Manager).
+Math credits may not be accepted if more than 5 years old. Math classes more than 5 years old may be accepted based on Math placement test results (see Program Manager).
+Degree Requirements
+
+Completion of all required courses as shown in the worksheet for each corresponding concentration. In addition to eligibility requirements, students must also achieve the following:
+
+Complete General Education Requirements, Elective Credits, and BAS Degree Requirement with a grade of “C” or better
+A minimum cumulative GPA of 2.0 for all coursework taken at BC and the courses applied to the degree, including credits transferred from other colleges
+At least 45 quarter credits for the degree must be completed in residence at BC, of which 30 credits must be upper-division
+Courses may be subject to minimum grade requirements and prerequisites. 
+Application Process
+
+This is a selective admissions program. Meeting minimum requirements does not guarantee admission, as the number of qualified applicants may exceed the number of available seats in the program. It is recommended that students meet with the program manager before filling out the BAS application to make sure they qualify.  Check the program’s website today to see if you are ready to apply and schedule an appointment.
+
+To be considered for the Bachelor of Applied Science in Software Development- Application Development prospective students must submit the following:
+
+First-time Bellevue College students must apply for General Admission before filling out the BAS degree application. Processing time for general admissions is typically 1-3 business days.
+All students who have transfer credits will need to follow the steps for submitting official transcripts from all regionally accredited colleges attended other than Bellevue College. This will include completing the program-specific Transfer Credit Request form for each transcript. Your application can be reviewed with unofficial transcripts. However, your acceptance into the program will not be determined until official transcripts have been received and evaluated.
+Fill out and submit the BAS application. You will also be required to upload all unofficial transcripts if not already on file with Bellevue College.
+ 
+
+Prerequisites- General Education (20-21 CR)
+
+Students may be admitted with an associate degree in IT or a CS-related field or with 65 equivalent credits that represent the combination of program admission required courses and other college-level credits.
+
+Students who don’t have an associate degree in an IT-related field from Bellevue College should contact the program manager for technical prerequisite courses. Technical credits may not be accepted if more than 5 years old. These requirements may be substituted for specialized experience (see Program Manager). Math credits may not be accepted if more than 5 years old. Math classes more than 5 years old may be accepted based on Math placement test results (see Program Manager).
+
+ENGL& 101 - English Composition I 5 CR
+ENGL 201 - The Research Paper or ENGL& 235 - Technical Writing or ENGL 271 - Expository Writing I 5 CR
+Any physical, biological, earth sciences, or math course from AAS-DTA Natural Science list  5-6 CR 
+MATH 138 - College Algebra for Business & Social Science or MATH& 141 - Precalculus I  or higher 5 CR
+
+ 
+
+Prerequisites- Application Development (45 CR)
+DEV 109 - Introduction to Web Development 5 CR
+DEV 110 - Introduction to C# Programming 5 CR
+DEV 120 - Object Oriented Programming with C# 5 CR
+DEV 123 - Server Side Web Development 5 CR
+DEV 209 - Client-Side Web Programming 5 CR
+Any college-level credits (100-level or above) not used for any other degree requirement 20 CR
+General Education Requirements (35-36 CR)
+BUS& 101 - Introduction to Business 5 CR
+BUS 355 - Business of IT: Legal Regulatory Business Env 5 CR
+CMST 340 - Advanced Communication in Business & Technology 5 CR
+PHIL 375 - Ethical Issues in Information Technology 5 CR
+Humanities course from the AAS-DTA transfer list 5 CR
+Any physical, biological, earth sciences or math course from AAS-DTA Natural Science list 5-6 CR*
+Any 200-level Social Science course from AAS-DTA transfer list 5 CR
+
+​*5-6 out of the 10 Natural Science credits required for the degree must be a laboratory course
+
+Electives (15 CR)
+
+Any college-level credits (100-level or above) not used for any other degree requirement. Students studying game development may want to consider the following elective options:
+
+DEV 370 - XR Development 5 CR
+DEV 410 - VR Development 5 CR
+DEV 411 - AR Development 5 CR
+Core Program Requirements (65 CR)
+DEV 300 - Problem Solving Strategies 5 CR
+DEV 310 - Enterprise Data Applications 5 CR
+DEV 312 - Project Management for IT 5 CR
+DEV 320 - Advanced Web Development 5 CR
+DEV 322 - Developing Mobile Applications 5 CR
+DEV 324 - Software Testing 5 CR
+DEV 420 - Advanced Data Access Techniques 5 CR
+DEV 422 - Application Architecture 5 CR
+DEV 260 - Data Structures and Algorithms with C# 5 CR
+DEV 490 - Capstone I 5 CR or EXPRL 490 - Internship Experience ​5 CR
+DEV 491 - Capstone II 5 CR or EXPRL 491 - Internship Experience ​5 CR
+PHIL& 115 - Critical Thinking 5 CR
+SEC 328 - Information Security Essentials 5 CR
+Total Credits: 180-182
+
+
+Print this Page

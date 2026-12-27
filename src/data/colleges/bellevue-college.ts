@@ -1,6 +1,7 @@
 import type { CalendarEvent, College, Program, Source } from "@/lib/college-types";
 import { parseCourseList } from "@/lib/courses";
 import { BC_CATALOG_PROGRAMS, BC_CATALOG_YEAR } from "./bellevue-catalog";
+import { BC_REQUIREMENTS, type GeneratedProgram } from "./bellevue-requirements";
 
 export const BELLEVUE_COLLEGE: College = {
   id: "bellevue-college",
@@ -278,8 +279,58 @@ const CATALOG_SOURCE: Source = {
   url: "https://catalog.bellevuecollege.edu/content.php?catoid=16&navoid=1105",
 };
 
+/** The AAS-DTA distribution lists that other programs point to ("Humanities from the AAS-DTA list"). */
+const DTA_LISTS: Record<string, string[]> = {
+  humanities: [...HUMANITIES.codes, ...LANGUAGES.codes],
+  "social-sciences": SOCIAL_SCIENCES.codes,
+  "natural-sciences": [...NATURAL_SCIENCES.codes, ...MATH_QSR.codes],
+};
+
+/** Turns a program parsed from its catalog page into the app's format. */
+function fromCatalog(poid: number, name: string, category: Program["category"], g: GeneratedProgram): Program {
+  const url = catalogUrl(poid);
+  return {
+    id: `bc-${poid}`,
+    collegeId: BELLEVUE_COLLEGE.id,
+    name,
+    category,
+    catalogYear: BC_CATALOG_YEAR,
+    catalogUrl: url,
+    totalCredits: g.totalCredits,
+    minGpa: 2.0,
+    minResidentCredits: g.minResidentCredits,
+    approximate: g.approximate,
+    diversityCourses: g.diversity ? DIVERSITY.codes : undefined,
+    source: { label: `${name}, Bellevue College ${BC_CATALOG_YEAR} Catalog`, url },
+    requirements: g.requirements.map((req) => {
+      const courses =
+        typeof req.courses === "string"
+          ? [...new Set(req.courses.replace(/^@/, "").split("+").flatMap((list) => DTA_LISTS[list] ?? []))]
+          : req.courses;
+      const needsLab = /\blab\b/i.test(`${req.name} ${req.note ?? ""}`);
+      const labCourses = needsLab ? NATURAL_SCIENCES.labs.filter((c) => courses.includes(c)) : [];
+      return {
+        id: req.id,
+        name: req.name,
+        credits: req.credits,
+        courses,
+        ...(req.minSubjects ? { minSubjects: req.minSubjects } : {}),
+        ...(req.limits ? { limits: req.limits } : {}),
+        ...(labCourses.length ? { labCourses } : {}),
+        ...(req.note ? { note: req.note } : {}),
+      };
+    }),
+  };
+}
+
 /** Programs with detailed requirements, by catalog id. The rest are listed from the catalog only. */
 const DETAILED: Record<number, Program> = {
+  ...Object.fromEntries(
+    BC_CATALOG_PROGRAMS.filter((p) => BC_REQUIREMENTS[p.poid]).map((p) => [
+      p.poid,
+      fromCatalog(p.poid, p.name, p.category, BC_REQUIREMENTS[p.poid]),
+    ]),
+  ),
   [AA_DTA_POID]: BELLEVUE_AA_DTA,
 };
 

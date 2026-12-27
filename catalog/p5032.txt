@@ -1,0 +1,51 @@
+
+
+Information Technology, AAS-T
+Print this Page
+
+
+
+The Information Technology Associate in Applied Science-Transfer degree addresses the core technologies of System Administration, Technical Support, Network Administration, Cloud Services, and IT Security. In addition to technical content, the degree includes skills in communication (oral, written, and listening), general business, teamwork, and problem-solving. The AAS-T in Information Technology is stackable into the Cybersecurity BAS.
+
+For more information, check the program’s website.
+
+Enrollment Requirements
+
+Technical credits must not be more than 3 years old, and math credits must not be more than 5 years old. Math classes more than 5 years old may be accepted based on math placement test results (see Program Advisor).
+
+Learning Outcomes
+
+Degree recipients should possess the skills & abilities described below:
+
+Write, speak and listen effectively
+Apply critical thinking and logical research to technological problems in the area of concentration
+Explain fundamental networking theory, terminology, and industry-recognized standards
+ 
+
+Core Coursework
+BUS& 101 - Introduction to Business 5 CR
+CMST 250 - Communication in a Diverse Workplace 5 CR
+DEV 108 - Introduction to Python Programming 5 CR
+ENGL& 101 - English Composition I 5 CR
+ENGL& 235 - Technical Writing 5 CR
+MATH 138 or higher with a C or better 5 CR
+PHYS 109 (recommended) or Natural Science Lab from the AAS-DTA transfer list 6 CR
+
+ 
+
+IT 128 - Information Security Essentials 5 CR
+IT 211 - Networking I 5 CR
+IT 212 - Networking II 5 CR
+IT 213 - Networking III 5 CR
+IT 223 - Using & Supporting Linux 5 CR
+IT 231 - Introduction to Cloud Architecture and Services 5 CR
+IT 235 - Cloud Architecture and Services 5 CR
+IT 236 - Server Administration 5 CR
+IT 293 - Technical Support Internship 4 CR
+Select one option from the following: 10 CR
+IT 115 - PC Analysis and Configuration I and  IT 117 - PC Analysis and Configuration II (recommended choice)
+IT 101 - Introduction to Information Technology and  IT 103 - Networking Basics 
+Total Credits: 90
+
+
+Print this Page

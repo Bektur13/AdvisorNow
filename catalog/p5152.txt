@@ -1,0 +1,140 @@
+
+
+Computer Science, BS: Cybersecurity Emphasis
+Print this Page
+
+
+
+The Bachelor of Science in Computer Science with a Cybersecurity Emphasis at Bellevue College provides students with a strong foundation in computer science principles while offering specialized knowledge in areas critical to securing computing systems. The program equips students with the skills to design, implement, and maintain complex computing systems, ensuring their robustness and reliability.
+
+Students will develop proficiency in core areas of computer science, including programming, algorithms, software engineering, and systems design. They will also gain the ability to apply current tools and techniques in addressing computing challenges, with an emphasis on understanding and managing security risks when necessary. Through hands-on learning and collaboration, students will build the expertise to work effectively on technology solutions that balance functionality and security.
+
+Program Outcomes
+
+Upon graduation, program students should be able to:
+
+Demonstrate the ability to apply knowledge of mathematics to develop and analyze computing systems.
+Demonstrate the conceptual knowledge to identify and analyze a problem, and then define the computing requirements to creatively solve it.
+Demonstrate the ability to design, implement, evaluate, troubleshoot, and test a computer-based system, process, component, or program, ensuring that the system is robust and secure.
+Demonstrate the ability to use current techniques, skills, and tools for computing practice, including understanding their application in managing risks and securing systems when relevant.
+Demonstrate success skills, including teamwork, leadership, communication, critical thinking, creative problem-solving, personal responsibility and management skills.
+Demonstrate an awareness of the impact of computers on society particularly concerning privacy, security, and ethical considerations in computing.
+Entry Requirements
+First-Year Students
+
+Must be qualified to enroll in the following courses:
+
+MATH 151 Calculus I  
+ENGL 101 English Composition I  
+Transfer Students
+MATH 151 and MATH 152, or equivalent credits
+ENGL 101 
+CS 210 and CS 211 
+PHYS 121, Biology or Chemistry (5-6 CR)
+
+Note: Exceptions to entry requirements may be granted on a limited basis based on a comprehensive review of the student’s application.
+
+Technical and math courses taken at other institutions are subject to additional review if completed more than 5 years ago or if the student is seeking equivalency to an upper-division course requirement. Contact the Computer Science Program Manager at cs@belleveucollege.edu for additional details.
+
+Transfer equivalency for upper-division Computer Science course credits is subject to faculty review of syllabi and assessment examples.
+
+Degree Requirements
+
+Completion of all required courses as shown in the Catalog, and achieve the following:
+
+Complete a minimum of 180 college-level quarter credits (including general education and program-specific requirements)
+Earn a cumulative GPA of 2.0 or higher for all coursework taken at Bellevue College and for all coursework applied to the degree, including credits transferred from other colleges
+Complete each Core and Upper-Division Elective course with a C (2.0) grade or better
+At least 45 quarter credits for the degree must be completed in residence at Bellevue College, of which 30 credits must be upper-division.
+Courses may be subject to minimum grade requirements and prerequisites. Check online at www.bellevuecollege.edu/classes/all/
+College Academic Distribution Requirements (CADR)
+
+First-year and transfer applicants must complete a minimum level of preparation prior to applying for admission into Computer Science. Completion in six subject areas: English, Mathematics, Social Sciences/Social Studies, World Languages, Lab Science, Senior Year Math-Based Quantitative, and Arts. These minimum academic subject areas are set by the Washington Student Achievement Council. Most applicants have completed these requirements in high school or through college coursework.
+
+English Language Proficiency
+
+All international applicants must submit proof of English language proficiency as defined by the International Education by the application deadline. Email ie@bellevuecollege.edu, for details.
+
+Application Process
+
+This is a selective admissions program. Meeting minimum requirements does not guarantee admission, as the number of qualified applicants may exceed the number of available seats in the program. Prospective students are encouraged to meet with the Program Manager to confirm their eligibility and have any questions answered before filling out the application, to ensure they qualify. Contact the CS program manager at cs@bellevuecollege.edu
+
+To be considered for the Bachelor of Science in Computer Science program, Cybersecurity Emphasis prospective students must submit the following:
+
+First-time Bellevue College students must apply for General Admission before filling out the BS degree application. Processing time for general admissions is typically 1-3 business days.
+All students who have transfer credits will need to follow the steps for submitting official transcripts from all regionally accredited colleges attended other than Bellevue College. This will include completing the program-specific Transfer Credit Request form for each transcript. Application can be reviewed with unofficial transcripts. However, acceptance into the program will not be determined until official transcripts have been received and evaluated.
+Fill out and submit the BS application. An application fee of $75 will be collected at the time of submission. Students will also be required to upload all unofficial transcripts if not already on file with Bellevue College.
+ 
+
+General Education Requirements (88 CR)
+ENGL& 101 - English Composition I 5 CR  
+ENGL 201 - The Research Paper or  ENGL& 235 - Technical Writing 5 CR  
+MATH& 151 - Calculus I 5 CR 
+MATH& 152 - Calculus II 5 CR 
+MATH& 153 - Calculus III 5 CR 
+MATH 208 - Introduction to Linear Algebra 5 CR 
+MATH 270 - Probability and Statistical Models 5 CR 
+MATH 301 - Discrete Mathematics 5 CR 
+PHYS 121 - General Engineering Physics I 6 CR 
+PHYS 122 - General Engineering Physics II 6 CR 
+Humanities courses AAS-DTA list 15 CR
+Social Science courses AAS-DTA list 15 CR
+Natural Science course AAS-DTA list with lab: Chemistry or Biology 6 CR
+
+NOTE: One course must meet the Diversity Degree Requirement 
+
+ 
+
+Core Requirements (45 CR)
+CS 210 - Fundamentals of Computer Science I 5 CR
+CS 211 - Fundamentals of Computer Science II 5 CR
+CS 300 - Data Structures 5 CR
+CS 320 - Programming Languages 5 CR
+CS 331 - Database Systems 5 CR
+CS 351 - Computer Architecture I 5 CR
+CS 360 - Operating Systems 5 CR
+CS 401 - Algorithms 5 CR
+CS 410 - Software Engineering 5 CR
+Electives
+Upper Division Electives (10 CR)
+
+Choose 10 credits from the following:
+
+CS 341 - Computer Networks 5 CR
+CS 356 - Computer Security 5 CR
+CS 357 - Ethics in Computing 5 CR
+CS 390 - Introduction to Cryptography 5 CR
+CS 450 - Distributed Systems 5 CR
+CS 494 - Cybersecurity Project Practicum 5 CR
+EXPRL 490 - Internship Experience 1-5 CR
+Cybersecurity Electives (15 CR)
+
+Choose 15 credits from the following:
+
+SEC 305 - Network Security and Firewalls 5 CR
+SEC 328 - Information Security Essentials 5 CR
+SEC 344 - Virtualization & Storage 5 CR
+SEC 350 - Digital Forensics 5 CR
+SEC 440 - Linux Tools for Security 5 CR
+SEC 444 - Security Automation 5 CR
+SEC 450 - Security Vulnerabilities and Countermeasures 5 CR
+SEC 452 - Network Security Monitoring 5 CR
+SEC 454 - System Hardening 5 CR
+SEC 460 - DevSecOps 5 CR
+SEC 491 - Security Capstone II 5 CR
+SEC 490 - Security Capstone I 5 CR
+Free Choice Electives (22 CR)
+
+*22 Credits, or enough to meet the degree total of 180 credits
+
+Students have an opportunity to take additional computer science courses or any college-level credits of their interest (100-level or above) not used for any other degree requirement.
+
+Students may want to consider the following elective options: 
+
+CJ& 101 - Introduction to Criminal Justice 5 CR
+CJ& 110 - Criminal Law 5 CR
+CJ& 112 - Introduction to Criminology 5 CR
+Total Credits: 180
+
+
+Print this Page

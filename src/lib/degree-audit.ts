@@ -98,7 +98,15 @@ export function auditDegree(program: Program, terms: Term[]): AuditResult {
   const pool = candidatesFrom(terms);
   const used = new Set<Candidate>();
 
-  const requirements = program.requirements.map((req): RequirementResult => {
+  // Narrow lists claim their courses first, so a broad list (Humanities) or electives
+  // don't take a course that a specific requirement needs. Results keep the program's order.
+  const breadth = (r: Requirement) => (r.courses.length ? r.courses.length : Infinity);
+  const order = program.requirements.map((_, i) => i).sort((a, b) => breadth(program.requirements[a]) - breadth(program.requirements[b]));
+  const results: RequirementResult[] = [];
+  for (const i of order) results[i] = check(program.requirements[i]);
+  const requirements = results;
+
+  function check(req: Requirement): RequirementResult {
     const assigned = fill(req, pool, used);
     const credits = {
       done: sumBy(assigned, "done"),
@@ -128,7 +136,7 @@ export function auditDegree(program: Program, terms: Term[]): AuditResult {
         ? "on_track"
         : "missing";
     return { requirement: req, assigned, credits, status, issues };
-  });
+  }
 
   const diversityCourse = program.diversityCourses
     ? pool.find((c) => program.diversityCourses!.includes(c.code))

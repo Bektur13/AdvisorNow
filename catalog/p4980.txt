@@ -1,0 +1,49 @@
+
+
+Business Analysis and Technology, AAS-T
+Print this Page
+
+
+
+The Business Analysis and Technology AAS-T degree prepares students for a variety of roles in today’s digitally-focused business environment. This degree prepares students to support business intelligence and business analyst professionals, who use data to enable an organization to make informed and data-driven decisions. After successful completion, students will be qualified for positions such as data coordinator, project support, project coordinator, web content manager, and web marketing specialist. The curriculum includes advanced software courses including spreadsheets and database reporting, an introduction to business intelligence and analysis, artificial intelligence (AI), SQL queries, data mining, programming, business communication skills, project management, creation of digital content, and proficiency in web development tools.
+
+Learning Outcomes
+
+Degree recipients should possess the skills & abilities described below:
+
+Utilize business analysis terminology and techniques when describing real-world business problems and solutions.
+Develop the business analysis tasks needed to support organizational solutions. 
+Critically apply software skills to solve business problems.
+Work at the expert level with spreadsheet and database applications.
+Develop SQL statements and programming solutions to solve business problems.
+Implement project management processes using project management tools.
+Create, organize, and publish digital content.
+ 
+
+Core Coursework (75 CR)
+AI 100 or AI 101 5 CR
+BATECH 109 - Business Communications 5 CR
+BATECH 165 - Business Spreadsheet Analysis & Design 5 CR
+BATECH 168 - Business Data Management Tools 5 CR
+BATECH 268 - Data Visualization 5 CR
+BATECH 280 - Project Planning Tracking and Reporting 5 CR
+BUS& 101 - Introduction to Business 5 CR
+BUSIT 103 - SQL Fundamentals 5 CR
+CMST 250 - Communication in a Diverse Workplace 5 CR (satisfies the Diversity Degree Requirement)
+DATA 101 or BUSIT 150 5 CR
+DATA 201 or ACCT 205 5 CR
+DATA 285 or DEV 140 5 CR
+DEV 108 - Introduction to Python Programming 5 CR
+ENGL& 101 - English Composition I 5 CR
+MATH 130 or higher 5 CR
+Electives (15 CR)
+Any college-level credits (100-level or above) not used for any other degree requirement. Please consider the following courses in your selection:
+AI 110 - Microsoft Copilot & Enterprise AI Integration 2 CR
+AI 111 - OpenAI ChatGPT & Generative Model Ecosystems 2 CR
+AI 112 - Google Gemini & Multimodal AI Systems 2 CR
+AI 113 - Anthropic Claude & Constitutional AI Systems 2 CR
+AI 200 - Agentic AI & Intelligent Workflows 5 CR
+Total Credits: 90
+
+
+Print this Page

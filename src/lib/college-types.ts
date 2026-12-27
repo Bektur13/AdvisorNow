@@ -96,6 +96,8 @@ export type Program = {
   minGpa: number;
   /** Credits that must be earned at this college. */
   minResidentCredits?: number;
+  /** Requirements were read from the catalog automatically and don't match its credits exactly. */
+  approximate?: boolean;
   /** Empty when only the catalog listing is loaded, not the detailed requirements. */
   requirements: Requirement[];
   /** The program's page in the official catalog. */

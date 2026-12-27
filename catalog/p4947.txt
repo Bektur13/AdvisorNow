@@ -1,0 +1,92 @@
+
+
+Software Development, AAS-T
+Print this Page
+
+
+
+The Software Development degree prepares graduates for entry-level developer positions and for continuation to a Baccalaureate degree. Students can specialize in one of three areas: Application Development, Artificial Intelligence, or Game Development. Certificates of Accomplishment and Achievement in Web Development, Python Programming, and Introductory C++ Programming may be applied toward the degree.
+
+For more information, check the program’s website.
+
+Learning Outcomes
+
+Degree recipients should possess the skills & abilities described below:
+
+Communicate effectively in the three areas of listening, writing, and speaking
+Apply critical thinking and logical research to technological problems in their area of concentration
+Understand the importance of testing and debugging and use appropriate techniques to troubleshoot and debug programs
+Write and execute clear, readable, and well-documented code
+Explain and apply the necessary processes, tools, and skills used in the systems analysis and system design phases of a project
+Apply modern software development workflows including version control, collaborative practices, and CI/CD automation to build production-ready applications
+Application Development
+
+This track provides students with the knowledge and skills to design, develop, and maintain software applications using Microsoft’s .NET framework. This program is designed to prepare students for entry-level positions in software development and to provide a foundation for further education and advancement in the field. Courses include a focus on programming concepts, data modeling and retrieval, algorithms, and software development methodologies. Students will learn the skills necessary to build and maintain web applications, access and manipulate data and create engaging user experiences.
+
+Focus Areas for Application Development:​​​​​​
+Proficient in programming languages including HTML, CSS, JavaScript, C#, and SQL
+Create .NET applications that utilize relational databases, including modeling data, developing queries, customizing forms and reports, creating charts, and working with digital assets 
+Write stored procedures, triggers, and cursors using an appropriate database server programming language
+Artificial Intelligence
+
+This track will prepare graduates for entry-level positions within software development with a focus on artificial intelligence. Students will gain the knowledge and programming skills to design, implement, and analyze basic machine learning data models and algorithms that run AI applications. The program also introduces students to the fundamentals of robotics control systems. Students will acquire the foundation they need to continue into a bachelor’s degree in Artificial Intelligence or a related field or to start an entry-level career in the rapidly growing field of AI.
+
+Focus Areas for Artificial Intelligence:
+Understand the fundamental concepts in AI technologies including machine language tools and basic robotics
+Apply mathematical concepts used in AI such as linear algebra, probability, and statistics
+Design programs using the Python language and it’s associated AI libraries to obtain, clean, model, explore, train, and evaluate data from various data sources
+Game Development
+
+Students who choose the Game Development track will learn about the technical aspects of video game design and creation. Students are encouraged to explore their creativity and artistic side through cutting-edge technologies like Unity3D. We offer a highly organized environment where problem-solving is encouraged and every student has an opportunity to make an impact on a game they will be able to play years after graduating.
+
+Focus Areas for Game Development:
+Analyze the design of a game critically
+Construct and test a game application using best practices in game design and development principles
+Collaborate with a team to organize and create a game prototype
+ 
+
+Core Coursework (30 CR)
+BUSIT 103 - SQL Fundamentals 5 CR
+DEV 108 - Introduction to Python Programming 5 CR
+DEV 140 - Database Theory and SQL Programming 5 CR
+DEV 160 - Systems Analysis and Design for Intelligent Applications 5 CR
+DEV 222 - Software Development Principles & AI Workflows 5 CR
+IT 103 - Networking Basics 5 CR
+General Education (30-31 CR)
+Communication: 
+ENGL& 101 - English Composition I 5 CR
+ENGL 201 - The Research Paper or ENGL& 235 - Technical Writing 5 CR
+Humanities:
+CMST 250 - Communication in a Diverse Workplace or any other Humanities course meeting the Diversity Degree Requirement 5 CR
+Natural Science:
+PHYS 109 - Science for Information Technology or any Lab Science from the AAS-DTA transfer list 5-6 CR
+​Social Science:
+Any 200-Level Social Science course from the AAS-DTA transfer list 5 CR
+Quantitative/Symbolic Reasoning:
+MATH 138 - College Algebra for Business & Social Science or MATH& 141 - Precalculus I or higher 5 CR
+Choose one of the three tracks below (30 CR)
+1. Application Development Track
+DEV 109 - Introduction to Web Development 5 CR
+DEV 110 - Introduction to C# Programming 5 CR
+DEV 120 - Object Oriented Programming with C# 5 CR
+DEV 123 - Server Side Web Development 5 CR
+DEV 209 - Client-Side Web Programming 5 CR
+DEV 272 - Mobile Application Development Fundamentals 5 CR
+2. Artificial Intelligence Track
+AI 101 - Artificial Intelligence and Robotics Fundamentals 5 CR
+AI 240 - Programming for Machine Learning 5 CR
+BA 240 - Statistical Analysis 5 CR
+DEV 128 - Object Oriented Programming with Python 5 CR
+DEV 228 - Data Visualization and Exploration with Python 5 CR
+PHIL& 115 - Critical Thinking 5 CR
+3. Game Development Track
+DEV 110 - Introduction to C# Programming 5 CR
+DEV 120 - Object Oriented Programming with C# 5 CR
+DMA 225 - Game Design Fundamentals 5 CR
+DMA 226 - Digital Game Design 5 CR
+DMA 227 - Advanced Digital Game Design 5 CR
+DMA 228 - Digital Prototyping 5 CR
+Total Credits: 90-91
+
+
+Print this Page
